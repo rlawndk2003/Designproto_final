@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title>A Little Note on the Window</title>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css');
+
+    :root {
+      color-scheme: light;
+      --ink: #38352f;
+      --muted: #89847a;
+      --paper: #f5eee2;
+      --coral: #e8876d;
+      --blue: #a7c7d0;
+      --mono: "Pretendard", sans-serif;
+      --body: "Pretendard", sans-serif;
+      --display: "Pretendard", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% 20%, rgba(255,255,255,.82), transparent 50%),
+        repeating-linear-gradient(0deg, transparent 0 3px, rgba(93,78,56,.018) 3px 4px),
+        #eee6d9;
+      font-family: var(--body);
+    }
+    button, input, textarea { font: inherit; }
+    button { color: inherit; }
+    .page { width: min(1120px, calc(100% - 44px)); margin: 0 auto; padding: 28px 0 42px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:26px; }
+    .brand { display:flex; align-items:center; gap:10px; font:500 11px var(--mono); letter-spacing:.08em; }
+    .brand-icon { display:grid; place-items:center; width:29px; height:29px; border:1px solid #d5cabc; border-radius:9px; color:var(--coral); font-size:15px; }
+    .top-note { color:var(--muted); font-size:12px; }
+    .intro { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; margin-bottom:22px; }
+    .eyebrow { margin:0 0 8px; color:#b1715d; font:500 10px var(--mono); letter-spacing:.16em; text-transform:uppercase; }
+    h1 { margin:0; font:400 clamp(27px, 4vw, 39px)/1.2 var(--display); letter-spacing:-.03em; }
+    .intro-copy { max-width:370px; margin:20px 0 0; color:#777269; font-size:13px; line-height:1.75; }
+
+    .desk {
+      position:relative; overflow:hidden; padding:28px 36px 23px;
+      border:1px solid #d2c8b9; border-radius:22px;
+      background:linear-gradient(145deg,#e1d8ca,#d5cbbb 68%,#cfc4b4);
+      box-shadow:0 24px 55px rgba(80,66,47,.13), inset 0 1px rgba(255,255,255,.8);
+    }
+    .desk:before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.2; background:repeating-linear-gradient(90deg,transparent 0 69px,rgba(115,91,63,.12) 70px,transparent 71px); }
+    .laptop { position:relative; width:min(820px,100%); margin:0 auto; }
+    .screen-shell { padding:13px 13px 15px; border-radius:17px 17px 10px 10px; background:linear-gradient(135deg,#4c4a45,#302f2c); box-shadow:0 12px 24px rgba(44,37,29,.22); }
+    .camera { position:absolute; z-index:2; width:5px;height:5px;left:50%;top:5px; border-radius:50%; background:#171817; box-shadow:0 0 0 1px #716e67; }
+    .screen { position:relative; overflow:hidden; aspect-ratio:16/9; min-height:260px; border:1px solid rgba(28,38,38,.22); border-radius:7px; background:#b9d6d5; }
+    .screen-content { position:absolute; inset:0; overflow:hidden; }
+    .window-view { position:absolute; inset:0; overflow:hidden; background:linear-gradient(180deg,#c7e0de 0%,#dce9d9 61%,#e9dcbf 100%); transition:filter 1.4s ease, transform 1.5s ease; }
+    .sun { position:absolute; width:54px;height:54px; right:14%;top:12%; border-radius:50%; background:#f7d893; box-shadow:0 0 0 12px rgba(255,239,189,.22),0 0 55px rgba(255,235,167,.5); }
+    .cloud { position:absolute; width:92px;height:22px; top:25%; left:18%; border-radius:20px; background:rgba(255,255,255,.68); filter:drop-shadow(0 3px 0 rgba(138,180,178,.16)); }
+    .cloud:before,.cloud:after { content:"";position:absolute;bottom:5px;border-radius:50%;background:inherit; }
+    .cloud:before { width:34px;height:34px;left:15px; }.cloud:after { width:27px;height:27px;right:13px; }
+    .cloud.two { transform:scale(.62);top:39%;left:66%;opacity:.7; }
+    .hills { position:absolute; left:-5%; right:-5%; bottom:0; height:40%; background:#91b7a0; clip-path:polygon(0 78%,18% 29%,31% 68%,48% 20%,66% 75%,81% 37%,100% 72%,100% 100%,0 100%); }
+    .hills.back { height:33%; opacity:.46; bottom:12%; background:#a6c5a6; transform:scaleX(-1); }
+    .field { position:absolute; bottom:0; left:0; right:0; height:15%; background:#d8c99e; }
+    .window-frame { position:absolute; inset:0; z-index:1; pointer-events:none; }
+    .window-frame:before,.window-frame:after { content:"";position:absolute;background:rgba(255,251,238,.46); box-shadow:0 2px 6px rgba(73,95,88,.13); }
+    .window-frame:before { width:9px;top:0;bottom:0;left:49%; }.window-frame:after { height:8px;left:0;right:0;top:51%; }
+    .character-area { position:absolute;z-index:2; bottom:10%;left:50%; transform:translateX(-50%); display:flex; flex-direction:column;align-items:center; transition:opacity .8s,transform .9s; }
+    .name-tag { margin-bottom:8px; padding:4px 11px; border:1px solid rgba(79,71,59,.28);border-radius:4px;background:rgba(255,249,232,.88); color:#5f594e; font:11px var(--display); letter-spacing:.03em; box-shadow:2px 2px 0 rgba(97,83,60,.13); }
+    .pixel-person { position:relative; width:82px;height:105px; image-rendering:pixelated; }
+    .hair { position:absolute; width:48px;height:33px;left:17px;top:0; background:#51443d; border-radius:12px 12px 5px 5px; box-shadow:-5px 7px 0 -1px #51443d,5px 7px 0 -1px #51443d; }
+    .face { position:absolute; width:42px;height:40px;left:20px;top:13px;background:#f0c5a7;border-radius:10px 10px 12px 12px; }
+    .eye { position:absolute; width:4px;height:4px;top:17px;left:10px;background:#48413b; box-shadow:17px 0 #48413b; }
+    .mouth { position:absolute;width:9px;height:2px;left:16px;top:27px;background:#9c665c; }
+    .smile .mouth { width:13px;height:7px;left:14px;top:25px;border:2px solid #a85853;border-top:0;border-radius:0 0 10px 10px;background:transparent; }
+    .smile .eye { height:3px; transform:translateY(1px); }
+    .body-pixel { position:absolute; width:57px;height:47px;left:12px;bottom:0;background:#e88870;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%); }
+    .body-pixel:after { content:"";position:absolute;width:4px;height:26px;background:#f3d9b8;left:26px;top:0; }
+    .arm { position:absolute; width:14px;height:33px;top:53px;left:5px;background:#f0c5a7;transform:rotate(18deg); }
+    .arm.right { left:63px;transform:rotate(-18deg); }
+    .present { position:absolute; z-index:4; left:-29px;top:49px; width:25px;height:23px;background:#f5cf79;border:2px solid #bd8f55; opacity:0;transform:scale(.2) rotate(-12deg); transition:all .7s cubic-bezier(.2,.8,.2,1); }
+    .present:before { content:"";position:absolute;left:8px;top:-2px;width:5px;height:21px;background:#df8f71; }
+    .present:after { content:"";position:absolute;left:3px;top:-7px;width:14px;height:7px;border:2px solid #df8f71;border-radius:8px 8px 0 0; }
+    .reveal-message { position:absolute; z-index:5; left:50%;top:17%; width:min(48%,330px); text-align:center; transform:translate(-50%,10px);opacity:0;transition:opacity .9s .3s,transform .9s .3s; }
+    .reveal-message .tiny { color:#a16c57;font:10px var(--mono);letter-spacing:.13em; }
+    .reveal-message p { margin:8px 0 0; color:#55483d;font:clamp(16px,2.4vw,24px)/1.5 var(--display); word-break:keep-all; text-shadow:0 1px rgba(255,255,255,.65); }
+    .fog {
+      position:absolute;z-index:3;inset:-8%;pointer-events:none;opacity:0;
+      background:radial-gradient(ellipse at 43% 52%,rgba(245,249,246,.92) 0%,rgba(236,245,243,.84) 48%,rgba(238,246,244,.68) 100%);
+      backdrop-filter:blur(0px); transition:opacity 1.4s ease,backdrop-filter 1.4s ease;
+    }
+    .glass-writing { position:absolute;z-index:4;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .6s; }
+    .glass-writing span { max-width:75%; color:#66716c; font:clamp(18px,3vw,31px)/1.5 var(--display);text-align:center;word-break:keep-all;text-shadow:0 1px 5px rgba(255,255,255,.85); }
+    .screen.is-foggy .fog { opacity:1;backdrop-filter:blur(9px); }
+    .screen.is-foggy .window-view { filter:blur(7px) saturate(.72); transform:scale(1.05); }
+    .screen.is-foggy .glass-writing { opacity:1; }
+    .screen.is-revealed .character-area { opacity:1;transform:translateX(-50%) scale(1.04); }
+    .screen.is-revealed .present { opacity:1;transform:scale(1) rotate(0); }
+    .screen.is-revealed .reveal-message { opacity:1;transform:translate(-50%,0); }
+    .screen.is-revealed .window-view { filter:saturate(1.08); }
+    .screen.is-revealed .fog { opacity:0;backdrop-filter:blur(0); }
+
+    .hinge { width:100%;height:9px;margin:0 auto;background:linear-gradient(#77736c,#aaa59a 55%,#79766e);border-radius:0 0 8px 8px; }
+    .base { position:relative; height:25px; margin:0 -4.5%; background:linear-gradient(180deg,#ded8cd,#aaa59d 68%,#cac4b9); clip-path:polygon(4.5% 0,95.5% 0,100% 100%,0 100%); border-radius:0 0 15px 15px; box-shadow:0 8px 10px rgba(54,45,34,.16); }
+    .base:before { content:"";position:absolute;left:39%;right:39%;top:0;height:6px;border-radius:0 0 7px 7px;background:rgba(91,86,78,.28); }
+    .desk-caption { display:flex;justify-content:center;align-items:center;gap:8px;margin:21px 0 0;color:#6b665d;font:10px var(--mono);letter-spacing:.09em; }
+    .desk-caption:before,.desk-caption:after { content:"";width:20px;height:1px;background:#b9ae9f; }
+
+    .controls { display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:13px;margin-top:18px; }
+    .card { min-height:129px;padding:17px 18px;border:1px solid #e6ddd0;border-radius:13px;background:rgba(255,253,248,.83);box-shadow:0 5px 18px rgba(91,74,52,.045); }
+    .card-label { display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:#777168;font:10px var(--mono);letter-spacing:.09em; }
+    .card-label b { color:#4e4a43;font-weight:500; }
+    .step-number { color:#c2b9ad; }
+    .field-row { display:flex;gap:7px; }
+    input[type="text"],textarea { width:100%;border:1px solid #e2d9cc;border-radius:7px;background:#fffefa;color:#47433c;outline:none; }
+    input[type="text"] { min-width:0;height:36px;padding:0 10px;font-size:12px; }
+    input:focus,textarea:focus { border-color:#d39782;box-shadow:0 0 0 3px rgba(218,146,122,.13); }
+    .small-button,.blow-button { flex:none;border:0;border-radius:7px;background:#e9866e;color:white;cursor:pointer;transition:transform .15s,background .2s; }
+    .small-button { padding:0 12px;font-size:11px; }.small-button:hover,.blow-button:hover { background:#d8755e;transform:translateY(-1px); }
+    .helper { margin:8px 0 0;color:#9a9489;font-size:10px; }
+    .humidity-read { display:flex;align-items:baseline;gap:7px;margin:0 0 9px; }
+    .humidity-number { font:400 27px var(--mono);letter-spacing:-.06em; }.humidity-unit { color:#999186;font:11px var(--mono); }
+    .humidity-status { margin-left:auto;color:#8f897f;font-size:10px; }
+    input[type="range"] { display:block;width:100%;height:4px;accent-color:#e4876d;cursor:pointer; }
+    .range-labels { display:flex;justify-content:space-between;margin-top:6px;color:#aaa397;font:9px var(--mono); }
+    .blow-button { padding:7px 10px;background:#e9a085;font-size:10px; }
+    textarea { height:36px;min-height:36px;resize:vertical;padding:8px 10px;font-size:11px;line-height:1.4; }
+    .write-status { display:flex;align-items:center;gap:5px;margin:8px 0 0;color:#999287;font-size:10px; }
+    .write-status:before { content:"";width:5px;height:5px;border-radius:50%;background:#c9c1b6; }
+    .write-status.ready:before { background:#e4876d;box-shadow:0 0 0 3px rgba(228,135,109,.13); }
+    .footer { display:flex;justify-content:space-between;gap:16px;margin-top:14px;color:#969084;font-size:10px; }
+    .footer span:last-child { font-family:var(--mono); }
+    .toast { position:fixed;left:50%;bottom:25px;z-index:10;transform:translate(-50%,12px);padding:10px 15px;border-radius:8px;background:#4d4942;color:#fff8ee;font-size:12px;opacity:0;pointer-events:none;transition:all .25s; }
+    .toast.show { transform:translate(-50%,0);opacity:1; }
+    :root {
+      color-scheme: dark;
+      --ink:#f2f2f2;
+      --muted:#a4a4a4;
+      --paper:#090909;
+      --mono:"Pretendard",sans-serif;
+      --body:"Pretendard",sans-serif;
+      --display:"Pretendard",sans-serif;
+      --hand:"Pretendard",sans-serif;
+    }
+    body {
+      color:#f1f1f1;
+      background:#090909;
+    }
+    .page { width:min(1040px,calc(100% - 44px)); }
+    .brand-icon { border:1px solid #626262;border-radius:0;color:#fff; }
+    .top-note,.intro-copy { color:#a0a0a0; }
+    .eyebrow { color:#bdbdbd; }
+    h1 { font-family:var(--hand);font-size:clamp(28px,4.1vw,46px);font-weight:400;letter-spacing:0;white-space:nowrap; }
+    .desk {
+      padding:0;
+      overflow:hidden;
+      border:1px solid #343434;
+      border-radius:2px;
+      background:#000;
+      box-shadow:0 0 0 5px #111,0 20px 70px rgba(0,0,0,.7);
+    }
+    .desk:before,.laptop,.screen-shell,.camera,.hinge,.base { display:none; }
+    .screen {
+      aspect-ratio:16/9;
+      min-height:340px;
+      border:0;
+      border-radius:0;
+      background:#050505;
+      image-rendering:pixelated;
+      box-shadow:inset 0 0 70px rgba(255,255,255,.025);
+    }
+    .screen-content { background:#050505; }
+    .window-view,.window-frame { display:none; }
+    .character-area {
+      z-index:2;
+      bottom:9%;
+      left:50%;
+      transform:translateX(-50%);
+      animation:character-idle 1.15s steps(2,end) infinite;
+    }
+    .name-tag {
+      margin-bottom:13px;
+      padding:5px 12px;
+      border:1px solid #e8e8e8;
+      border-radius:0;
+      background:#080808;
+      color:#fff;
+      font:12px var(--mono);
+      box-shadow:3px 3px 0 #555;
+    }
+    .pixel-person {
+      width:104px;
+      height:128px;
+      image-rendering:pixelated;
+      filter:drop-shadow(0 0 13px rgba(255,255,255,.12));
+    }
+    .pixel-person svg { display:block;width:100%;height:100%;shape-rendering:crispEdges; }
+    .pixel-person .happy-face { display:none; }
+    .pixel-person.smile .neutral-face { display:none; }
+    .pixel-person.smile .happy-face { display:block; }
+    .pixel-person .happy-arms { display:none; }
+    .pixel-person.smile .neutral-arms { display:none; }
+    .pixel-person.smile .happy-arms { display:block;animation:arms-cheer .24s steps(2,end) infinite alternate;transform-box:fill-box;transform-origin:center; }
+    .character-area.excited { animation:happy-hop .3s steps(2,end) 5; }
+    .present {
+      position:absolute;
+      z-index:6;
+      left:50%;
+      top:52%;
+      width:30px;
+      height:27px;
+      opacity:0;
+      border:0;
+      background:transparent;
+      box-shadow:none;
+      pointer-events:none;
+      transform:translate(-50%,-50%) scale(.1);
+    }
+    .present:before,.present:after { display:none; }
+    .present-box { position:absolute;left:3px;right:3px;bottom:0;height:18px;background:#f5f5f5;box-shadow:inset 0 -3px #999; }
+    .present-box:after { content:"";position:absolute;top:0;bottom:0;left:10px;width:4px;background:#111; }
+    .present-lid { position:absolute;z-index:1;left:0;top:3px;width:30px;height:7px;background:#fff;box-shadow:inset 0 -2px #999; }
+    .present-lid:before { content:"";position:absolute;left:11px;top:-5px;width:4px;height:5px;background:#fff;box-shadow:-4px 1px 0 #fff,4px 1px 0 #fff; }
+    .screen.is-revealed .present { animation:present-open 1.8s steps(8,end) forwards; }
+    .screen.is-revealed .present-lid { animation:lid-pop .55s steps(5,end) .25s forwards;transform-origin:left bottom; }
+    .present-spark { position:absolute;width:3px;height:3px;background:#fff;opacity:0; }
+    .present-spark.one { left:-8px;top:2px; }.present-spark.two { right:-8px;top:7px; }
+    .present-spark.three { left:4px;bottom:-6px; }.present-spark.four { right:2px;bottom:-8px; }
+    .screen.is-revealed .present-spark { animation:spark-pop .7s steps(3,end) .35s 2; }
+    .celebration {
+      position:absolute;
+      z-index:4;
+      inset:0;
+      opacity:0;
+      pointer-events:none;
+    }
+    .screen.is-revealed .celebration { opacity:1;transition:opacity .25s steps(3,end) .8s; }
+    .music-note { position:absolute;color:#fff;font:30px/1 var(--body);text-shadow:2px 2px #555; }
+    .note-one { left:38%;top:61%;animation:note-dance .8s steps(4,end) infinite alternate; }
+    .note-two { right:37%;top:65%;font-size:24px;animation:note-dance .7s steps(4,end) .2s infinite alternate-reverse; }
+    .pixel-confetti { position:absolute;width:4px;height:4px;background:#fff;box-shadow:4px 4px 0 #9c9c9c; }
+    .confetti-one { left:43%;top:63%;animation:confetti-hop .65s steps(3,end) infinite alternate; }
+    .confetti-two { right:43%;top:61%;animation:confetti-hop .8s steps(3,end) .15s infinite alternate-reverse; }
+    .confetti-three { left:40%;top:76%;animation:confetti-hop .7s steps(3,end) .3s infinite alternate; }
+    .confetti-four { right:40%;top:77%;animation:confetti-hop .75s steps(3,end) .1s infinite alternate-reverse; }
+    .reveal-message {
+      top:13%;
+      width:min(65%,500px);
+      text-shadow:2px 2px 0 #000;
+    }
+    .reveal-message .tiny { color:#9c9c9c;font-size:9px; }
+    .reveal-message p {
+      margin:7px 0 0;
+      color:#fff;
+      font:clamp(21px,4vw,36px)/1.1 var(--hand);
+      letter-spacing:.02em;
+      text-shadow:2px 2px 0 #000,-1px 0 #000;
+    }
+    .fog {
+      z-index:3;
+      inset:0;
+      background:rgba(205,205,205,.14);
+      backdrop-filter:none;
+      transition:opacity .55s steps(5,end);
+    }
+    .screen.is-foggy .fog { opacity:1;backdrop-filter:none; }
+    .screen.is-foggy .character-area,.screen.is-foggy .reveal-message { filter:blur(3px); }
+    .glass-writing {
+      z-index:4;
+      transition:opacity .3s steps(3,end);
+    }
+    .glass-writing > span {
+      display:block;
+      max-width:76%;
+      color:#fff;
+      font:700 clamp(32px,5vw,57px)/.95 var(--hand);
+      letter-spacing:.015em;
+      text-shadow:1px 1px rgba(0,0,0,.85);
+      white-space:normal;
+    }
+    .glass-writing .written-char {
+      display:inline-block;
+      color:#090909;
+      text-shadow:none;
+      -webkit-text-stroke:.35px rgba(0,0,0,.7);
+      clip-path:inset(0 100% 0 0);
+      animation:write-stroke .18s steps(5,end) var(--stroke-delay,0s) forwards;
+    }
+    @keyframes write-stroke {
+      0% { clip-path:inset(0 100% 0 0);opacity:.2;transform:translateY(2px); }
+      100% { clip-path:inset(0);opacity:1;transform:translateY(0); }
+    }
+    @keyframes present-open {
+      0% { opacity:0;transform:translate(-50%,-50%) scale(.1); }
+      12% { opacity:1;transform:translate(-50%,-50%) scale(.8); }
+      48%,78% { opacity:1;transform:translate(-50%,-50%) scale(6.2); }
+      100% { opacity:0;transform:translate(-50%,-50%) scale(6.2); }
+    }
+    @keyframes lid-pop {
+      to { transform:translate(-7px,-11px) rotate(-18deg); }
+    }
+    @keyframes arms-cheer { from { transform:translateY(2px); } to { transform:translateY(-2px); } }
+    @keyframes happy-hop {
+      0%,100% { transform:translateX(-50%) scale(1.04); }
+      50% { transform:translateX(-50%) translateY(-10px) scale(1.08); }
+    }
+    @keyframes spark-pop {
+      0%,100% { opacity:0;transform:scale(.5); }
+      50% { opacity:1;transform:scale(2); }
+    }
+    @keyframes note-dance {
+      from { transform:translateY(4px) rotate(-12deg); }
+      to { transform:translateY(-8px) rotate(12deg); }
+    }
+    @keyframes confetti-hop {
+      from { opacity:.45;transform:translateY(4px) rotate(0); }
+      to { opacity:1;transform:translateY(-7px) rotate(45deg); }
+    }
+    .screen.is-revealed .fog { opacity:0; }
+    .screen.is-revealed .character-area { transform:translateX(-50%) scale(1.04); }
+    .screen.is-revealed .reveal-message { transform:translate(-50%,0) rotate(-1deg); }
+    .desk-caption { margin:16px 0 0;color:#8e8e8e; }
+    .desk-caption:before,.desk-caption:after { background:#414141; }
+    .controls { gap:10px; }
+    .card {
+      border:1px solid #303030;
+      border-radius:2px;
+      background:#111;
+      box-shadow:3px 3px 0 #222;
+    }
+    .card-label { color:#aaa; }
+    .card-label b { color:#eee; }
+    .step-number,.helper,.humidity-status,.humidity-unit,.range-labels,.write-status,.footer { color:#999; }
+    input[type="text"],textarea {
+      border:1px solid #444;
+      border-radius:0;
+      background:#090909;
+      color:#fff;
+    }
+    input:focus,textarea:focus { border-color:#ddd;box-shadow:2px 2px 0 #777; }
+    input::placeholder,textarea::placeholder { color:#777; }
+    .small-button,.blow-button {
+      border:1px solid #fff;
+      border-radius:0;
+      background:#eee;
+      color:#080808;
+      font-family:var(--mono);
+    }
+    .small-button:hover,.blow-button:hover { background:#cfcfcf; }
+    .humidity-number { color:#fff; }
+    input[type="range"] { accent-color:#fff; }
+    .write-status:before { background:#666; }
+    .write-status.ready:before { background:#fff;box-shadow:0 0 0 2px #555; }
+    .toast { border:1px solid #fff;border-radius:0;background:#111;color:#fff; }
+    @keyframes character-idle {
+      0%,100% { transform:translate(-50%,0); }
+      50% { transform:translate(-50%,-3px); }
+    }
+    @keyframes gift-bounce {
+      0%,100% { transform:translateX(-50%) scale(1); }
+      50% { transform:translateX(-50%) translateY(-7px) scale(1.04); }
+    }
+    @media (max-width:760px) {
+      .page{width:min(100% - 28px,620px);padding-top:19px}.top-note{display:none}.intro{display:block}.intro-copy{margin-top:11px}
+      .desk{padding:0;border-radius:2px}.screen-shell{padding:0}.screen{min-height:260px}
+      .controls{grid-template-columns:1fr 1fr}.card:nth-child(3){grid-column:1 / -1}.card{min-height:120px;padding:14px}
+      .footer{font-size:9px}.character-area{bottom:7%}.pixel-person{transform:scale(.8);transform-origin:bottom center}
+    }
+    @media (max-width:420px) {
+      .screen{min-height:220px}.reveal-message{top:10%;width:62%}.reveal-message p{font-size:24px}
+      .character-area{left:50%;bottom:3%}.name-tag{font-size:9px}.controls{grid-template-columns:1fr;gap:8px}.card:nth-child(3){grid-column:auto}.card{padding:12px}
+    }
+    @media (prefers-reduced-motion:reduce) { *,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important} }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-icon">☁</span><span>WINDOW WEATHER CLUB</span></div>
+      <span class="top-note">A little humidity-powered interaction</span>
+    </header>
+
+    <section class="intro">
+      <div><p class="eyebrow">A LITTLE LETTER ON THE WINDOW</p><h1>A little note for you.</h1></div>
+      <p class="intro-copy">When your breath fogs the glass, write a message you'd like to share.<br>As it clears, your words arrive like a little gift.</p>
+    </section>
+
+    <section class="desk" aria-label="Pixel character interaction preview">
+      <div class="screen" id="screen">
+        <div class="screen-content">
+          <div class="character-area" id="character">
+            <div class="name-tag" id="nameTag">Waiting for your name</div>
+            <div class="pixel-person" id="pixelPerson">
+              <svg viewBox="0 0 24 30" role="img" aria-label="Pixel character">
+                <g fill="#f5f5f5">
+                  <rect x="7" y="1" width="10" height="2"/><rect x="5" y="3" width="14" height="2"/>
+                  <rect x="4" y="5" width="16" height="4"/><rect x="5" y="9" width="2" height="3"/>
+                  <rect x="17" y="9" width="2" height="3"/><rect x="8" y="13" width="8" height="1"/>
+                  <rect x="6" y="15" width="12" height="2"/><rect x="5" y="17" width="14" height="2"/>
+                  <rect x="4" y="19" width="16" height="6"/><rect x="3" y="25" width="7" height="2"/>
+                  <rect x="14" y="25" width="7" height="2"/><rect x="3" y="27" width="6" height="2"/>
+                  <rect x="15" y="27" width="6" height="2"/>
+                </g>
+                <rect x="7" y="9" width="10" height="5" fill="#f5f5f5"/>
+                <g class="neutral-face" fill="#050505">
+                  <rect x="8" y="9" width="2" height="2"/><rect x="14" y="9" width="2" height="2"/>
+                  <rect x="10" y="12" width="4" height="1"/>
+                </g>
+                <g class="happy-face" fill="#050505">
+                  <rect x="7" y="10" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/>
+                  <rect x="9" y="10" width="1" height="1"/><rect x="15" y="10" width="1" height="1"/>
+                  <rect x="14" y="9" width="1" height="1"/><rect x="13" y="10" width="1" height="1"/>
+                  <rect x="9" y="12" width="1" height="1"/><rect x="15" y="12" width="1" height="1"/>
+                  <rect x="10" y="13" width="5" height="1"/>
+                  <rect x="10" y="12" width="4" height="1" fill="#f5f5f5"/>
+                </g>
+                <g class="neutral-arms" fill="#f5f5f5">
+                  <rect x="2" y="17" width="2" height="6"/><rect x="20" y="17" width="2" height="6"/>
+                </g>
+                <g class="happy-arms" fill="#f5f5f5">
+                  <rect x="1" y="12" width="2" height="6"/><rect x="21" y="12" width="2" height="6"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <div class="present" aria-hidden="true">
+            <span class="present-box"></span><span class="present-lid"></span>
+            <i class="present-spark one"></i><i class="present-spark two"></i>
+            <i class="present-spark three"></i><i class="present-spark four"></i>
+          </div>
+          <div class="celebration" aria-hidden="true">
+            <span class="music-note note-one">♪</span><span class="music-note note-two">♫</span>
+            <i class="pixel-confetti confetti-one"></i><i class="pixel-confetti confetti-two"></i>
+            <i class="pixel-confetti confetti-three"></i><i class="pixel-confetti confetti-four"></i>
+          </div>
+          <div class="reveal-message"><span class="tiny">A GIFT FOR YOU</span><p id="giftText">You did great today.</p></div>
+          <div class="fog"></div>
+          <div class="glass-writing"><span id="glassText"></span></div>
+        </div>
+      </div>
+      <div class="desk-caption">YOUR LITTLE WINDOW · LIVE PREVIEW</div>
+    </section>
+
+    <section class="controls" aria-label="Interaction test controls">
+      <div class="card">
+        <div class="card-label"><b>내 이름</b><span class="step-number">01</span></div>
+        <form class="field-row" id="nameForm">
+          <input id="nameInput" type="text" maxlength="12" placeholder="이름을 적어주세요" aria-label="내 이름">
+          <button class="small-button" type="submit">입력</button>
+        </form>
+        <p class="helper">캐릭터 이름표에 표시돼요.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-label"><b>DHT22 · 습도 감지</b><button class="blow-button" id="blowButton" type="button">후— 불어보기</button></div>
+        <div class="humidity-read"><span class="humidity-number" id="humidityNumber">45</span><span class="humidity-unit">% RH</span><span class="humidity-status" id="humidityStatus">창문이 맑아요</span></div>
+        <input id="humiditySlider" type="range" min="35" max="90" value="45" aria-label="테스트 습도 조절">
+        <div class="range-labels"><span>35%</span><span>습도 시뮬레이터</span><span>90%</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label"><b>유리창에 쓸 말</b><span class="step-number">02</span></div>
+        <textarea id="messageInput" maxlength="60" placeholder="전하고 싶은 말을 적어주세요" aria-label="유리창에 쓸 말"></textarea>
+        <p class="write-status" id="writeStatus">습도가 오르면 글씨가 보여요</p>
+      </div>
+    </section>
+    <footer class="footer"><span>As humidity rises, the glass fogs. As it falls, your message arrives as a gift.</span><span>TEST MODE · SENSOR SIMULATOR</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const screen = document.querySelector("#screen");
+    const humiditySlider = document.querySelector("#humiditySlider");
+    const humidityNumber = document.querySelector("#humidityNumber");
+    const humidityStatus = document.querySelector("#humidityStatus");
+    const messageInput = document.querySelector("#messageInput");
+    const glassText = document.querySelector("#glassText");
+    const giftText = document.querySelector("#giftText");
+    const writeStatus = document.querySelector("#writeStatus");
+    const nameInput = document.querySelector("#nameInput");
+    const nameTag = document.querySelector("#nameTag");
+    const pixelPerson = document.querySelector("#pixelPerson");
+    const character = document.querySelector("#character");
+    const toast = document.querySelector("#toast");
+    let fogged = false;
+    let revealTimer;
+    let toastTimer;
+
+    function updateHumidity(value) {
+      const humidity = Number(value);
+      humidityNumber.textContent = humidity;
+      humiditySlider.value = humidity;
+      if (humidity >= 70) {
+        fogged = true;
+        clearTimeout(revealTimer);
+        screen.classList.add("is-foggy");
+        screen.classList.remove("is-revealed");
+        pixelPerson.classList.remove("smile");
+        character.classList.remove("excited");
+        humidityStatus.textContent = "김이 서렸어요";
+        writeStatus.textContent = messageInput.value.trim() ? "창문에 글씨가 적혔어요" : "메시지를 입력해보세요";
+        writeStatus.classList.toggle("ready", Boolean(messageInput.value.trim()));
+      } else if (humidity <= 56 && fogged) {
+        screen.classList.remove("is-foggy");
+        messageInput.value = "";
+        renderHandwriting("");
+        writeStatus.textContent = "습도가 오르면 글씨가 보여요";
+        writeStatus.classList.remove("ready");
+        humidityStatus.textContent = "선물이 도착했어요";
+        revealTimer = setTimeout(() => {
+          screen.classList.add("is-revealed");
+          pixelPerson.classList.add("smile");
+          character.classList.add("excited");
+        }, 650);
+        fogged = false;
+      } else if (humidity > 56) {
+        humidityStatus.textContent = "습도가 내려가는 중";
+        clearTimeout(revealTimer);
+      } else {
+        humidityStatus.textContent = "창문이 맑아요";
+      }
+    }
+
+    document.querySelector("#nameForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = nameInput.value.trim();
+      if (!name) {
+        nameInput.focus();
+        return;
+      }
+      nameTag.textContent = name;
+      showToast(`${name}'s window is ready`);
+    });
+
+    humiditySlider.addEventListener("input", (event) => updateHumidity(event.target.value));
+    function renderHandwriting(message) {
+      const characters = Array.from(message);
+      let stablePrefix = 0;
+      while (
+        stablePrefix < characters.length &&
+        stablePrefix < glassText.children.length &&
+        glassText.children[stablePrefix].textContent === characters[stablePrefix]
+      ) {
+        stablePrefix += 1;
+      }
+
+      while (glassText.children.length > stablePrefix) {
+        glassText.lastElementChild.remove();
+      }
+      for (let index = stablePrefix; index < characters.length; index += 1) {
+        const glyph = document.createElement("span");
+        glyph.className = "written-char";
+        glyph.textContent = characters[index];
+        glyph.style.setProperty("--stroke-delay", `${(index - stablePrefix) * 0.055}s`);
+        glassText.append(glyph);
+      }
+    }
+
+    messageInput.addEventListener("input", () => {
+      const message = messageInput.value.trim();
+      renderHandwriting(message);
+      giftText.textContent = message || "You did great today.";
+      if (screen.classList.contains("is-foggy")) {
+        writeStatus.textContent = message ? "창문에 글씨가 적혔어요" : "메시지를 입력해보세요";
+        writeStatus.classList.toggle("ready", Boolean(message));
+      }
+    });
+
+    document.querySelector("#blowButton").addEventListener("click", () => {
+      const next = Math.min(90, Number(humiditySlider.value) + 32);
+      updateHumidity(next);
+      if (next === 90) showToast("습도가 충분히 높아요. 메시지를 적어보세요!");
+    });
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+  </script>
+</body>
+</html>
