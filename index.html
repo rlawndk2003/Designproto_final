@@ -2,11 +2,12 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090909">
-  <title>A Little Note on the Window</title>
+  <title>Give a little sprout a drink</title>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css');
+    @import url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css');
 
     :root {
       color-scheme: light;
@@ -733,6 +734,9 @@
       bottom: 7%;
       left: 54%;
       animation: character-idle .8s steps(2,end) infinite;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
     }
     .name-tag {
       margin-bottom: 9px;
@@ -752,9 +756,33 @@
       filter: drop-shadow(0 5px 3px rgba(0,0,0,.55));
     }
     .pixel-person svg { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
+    .pixel-person .grown-plant {
+      opacity: 0;
+      transform: scale(.35);
+      transform-box: view-box;
+      transform-origin: 50% 68%;
+      transition: opacity .8s ease, transform 1.1s cubic-bezier(.2,.8,.2,1);
+    }
+    .pixel-person .seedling-plant {
+      opacity: 1;
+      transform: scale(1);
+      transform-box: view-box;
+      transform-origin: 50% 68%;
+      transition: opacity .7s ease, transform 1s ease;
+    }
+    .pixel-person.is-grown .grown-plant { opacity: 1; transform: scale(1); }
+    .pixel-person.is-grown .seedling-plant { opacity: 0; transform: scale(.35); }
     .pixel-person .happy-face { display: none; }
     .pixel-person.smile .neutral-face { display: none; }
     .pixel-person.smile .happy-face { display: block; }
+    .pixel-person .watering-face { display: none; }
+    .pixel-person.watering .neutral-face,.pixel-person.watering .happy-face { display: none; }
+    .pixel-person.watering .watering-face { display: block; }
+    .pixel-person.watering { animation: seedling-shiver .22s steps(2,end) infinite alternate; transform-origin: bottom center; }
+    @keyframes seedling-shiver {
+      from { transform: translateX(-2px) rotate(-1deg); }
+      to { transform: translateX(2px) rotate(1deg); }
+    }
     .pixel-person .happy-arms { display: none; }
     .pixel-person.smile .neutral-arms { display: none; }
     .pixel-person.smile .happy-arms {
@@ -835,11 +863,15 @@
     .fog {
       z-index: 3;
       inset: 0;
-      background: rgba(219,225,199,.16);
+      background: rgba(222,232,218,.44);
       backdrop-filter: blur(1px);
       transition: opacity .55s steps(5,end), backdrop-filter .55s ease;
     }
-    .screen.is-foggy .fog { opacity: 1; backdrop-filter: blur(2px); }
+    .screen.is-foggy .fog {
+      opacity: var(--fog-opacity, 1);
+      background: rgba(222,232,218,var(--fog-tint,.44));
+      backdrop-filter: blur(var(--glass-blur, 3px));
+    }
     .screen.is-foggy .character-area,.screen.is-foggy .reveal-message { filter: blur(3px); }
     .glass-writing { z-index: 4; transition: opacity .3s steps(3,end); }
     .glass-writing > span {
@@ -891,6 +923,88 @@
     .screen.is-revealed .fog { opacity: 0; }
     .screen.is-revealed .character-area { transform: translateX(-50%) scale(1.04); }
     .screen.is-revealed .reveal-message { transform: translateY(0) rotate(-1deg); }
+    .condensation {
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .8s ease;
+    }
+    .screen.is-condensing .condensation { opacity: var(--droplet-opacity,1); }
+    .water-drop {
+      position: absolute;
+      width: 19px;
+      height: 28px;
+      border: 1px solid rgba(231,247,244,.68);
+      background: linear-gradient(135deg,rgba(244,255,255,.55),rgba(163,205,206,.16) 58%,rgba(241,255,255,.4));
+      clip-path: polygon(50% 0,90% 43%,100% 65%,93% 84%,77% 97%,50% 100%,23% 97%,7% 84%,0 65%,10% 43%);
+      filter: drop-shadow(0 1px 3px rgba(5,20,20,.55));
+      box-shadow: inset 2px 2px 4px rgba(255,255,255,.55);
+      animation: droplet-glint 2.4s ease-in-out infinite alternate;
+    }
+    .drop-one { top: 16%; left: 17%; transform: scale(.8); }
+    .drop-two { top: 25%; left: 39%; transform: scale(1.2); animation-delay: .4s; }
+    .drop-three { top: 13%; right: 24%; transform: scale(.72); animation-delay: .8s; }
+    .drop-four { top: 39%; left: 9%; transform: scale(1.1); animation-delay: .2s; }
+    .drop-five { top: 43%; right: 12%; transform: scale(.9); animation-delay: 1s; }
+    .drop-six { top: 58%; left: 25%; transform: scale(.7); animation-delay: .6s; }
+    .drop-seven { top: 62%; right: 31%; transform: scale(1.25); animation-delay: 1.2s; }
+    .drop-eight { top: 76%; left: 13%; transform: scale(.85); animation-delay: .3s; }
+    .drop-nine { top: 78%; right: 14%; transform: scale(.75); animation-delay: .9s; }
+    .drop-ten { top: 31%; right: 43%; transform: scale(.65); animation-delay: 1.4s; }
+    @keyframes droplet-glint {
+      from { filter: brightness(.9) drop-shadow(0 1px 3px rgba(5,20,20,.55)); }
+      to { filter: brightness(1.18) drop-shadow(0 1px 5px rgba(205,245,242,.5)); }
+    }
+    .character-area {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .8s ease, transform .9s ease, visibility 0s linear .8s;
+    }
+    .screen.is-revealed .character-area {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition-delay: 0s;
+    }
+    .window-view {
+      filter: blur(var(--window-blur,0px)) saturate(var(--window-saturation,1));
+      transform: scale(var(--window-scale,1));
+      transition: filter .65s ease, transform .8s ease;
+    }
+    .screen.is-foggy .window-view {
+      filter: blur(var(--window-blur,7px)) saturate(.72);
+      transform: scale(1.05);
+    }
+    .screen.is-foggy .character-area { filter: blur(3px); }
+    .character-area.is-positioned {
+      top: var(--character-y);
+      bottom: auto;
+      left: var(--character-x);
+      transform: translate(-50%,-50%);
+    }
+    .character-area.is-positioned:not(.is-moving) { animation: placed-character-idle .8s steps(2,end) infinite; }
+    .character-area.is-positioned.is-moving {
+      z-index: 8;
+      animation: none;
+      transform: translate(-50%,-50%);
+      transition: none;
+      cursor: grabbing;
+    }
+    .character-area.is-selected { z-index: 8; cursor: crosshair; }
+    .character-area.is-selected .pixel-person { filter: drop-shadow(0 0 7px var(--ui-lime)) drop-shadow(0 4px 3px rgba(0,0,0,.55)); }
+    .character-area.is-selected .name-tag { border-color: var(--ui-lime); box-shadow: 0 0 8px rgba(170,255,120,.55), 2px 2px 0 #000; }
+    .character-area.is-positioned.excited:not(.is-moving) { animation: placed-character-hop .3s steps(2,end) 5; }
+    @keyframes placed-character-idle {
+      0%,100% { transform: translate(-50%,-50%); }
+      50% { transform: translate(-50%,calc(-50% - 3px)); }
+    }
+    @keyframes placed-character-hop {
+      0%,100% { transform: translate(-50%,-50%) scale(1.04); }
+      50% { transform: translate(-50%,calc(-50% - 10px)) scale(1.08); }
+    }
     .desk-caption {
       justify-content: flex-start;
       margin: 13px 0 0;
@@ -1021,31 +1135,536 @@
       .card:nth-child(3) { grid-column: auto; }
       .card { min-height: 112px; padding: 13px; }
     }
+    html,body { min-height: 100%; }
+    body { min-height: 100vh; min-height: 100svh; overflow-x: hidden; }
+    .page {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: calc(22px + env(safe-area-inset-top)) calc(clamp(16px,4vw,58px) + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(clamp(16px,4vw,58px) + env(safe-area-inset-left));
+      pointer-events: none;
+    }
+    .page > .intro,.page > .controls {
+      position: relative;
+      z-index: 2;
+      pointer-events: auto;
+    }
+    .intro { max-width: 1120px; margin: 0; }
+    .desk {
+      position: static;
+      width: 100%;
+      height: 0;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      pointer-events: none;
+    }
+    .screen {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100svh;
+      min-height: 0;
+      max-height: none;
+      aspect-ratio: auto;
+      border: 0;
+      border-radius: 0;
+      background: #11150d;
+      box-shadow: none;
+      pointer-events: auto;
+    }
+    .screen-content { background: #11150d; }
+    .window-view { filter: none; transform: none; transition: none; }
+    .pixel-growth,.game-hud,.scene-meta,.desk-caption { display: none; }
+    .quest-window { top: 42%; }
+    .character-area {
+      left: 54%;
+      bottom: 24%;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: transform .9s ease;
+    }
+    .pixel-person { width: clamp(112px,14vw,176px); height: clamp(140px,18vw,220px); }
+    .screen.is-foggy .character-area { filter: none; }
+    .watering-spray {
+      position: absolute;
+      z-index: 4;
+      left: 48%;
+      bottom: 14%;
+      width: 18%;
+      height: 55%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+    .screen.is-watering .watering-spray { opacity: 1; }
+    .watering-spray i {
+      position: absolute;
+      top: 0;
+      width: 7px;
+      height: 12px;
+      border: 1px solid rgba(226,255,255,.82);
+      border-radius: 60% 40% 65% 35%;
+      background: linear-gradient(135deg,#e8ffff,#7ed2dc 75%);
+      box-shadow: 0 0 8px rgba(100,220,224,.55);
+      animation: watering-fall .7s linear infinite;
+    }
+    .watering-spray i:nth-child(1) { left: 8%; animation-delay: -.55s; }
+    .watering-spray i:nth-child(2) { left: 22%; animation-delay: -.1s; }
+    .watering-spray i:nth-child(3) { left: 35%; animation-delay: -.4s; }
+    .watering-spray i:nth-child(4) { left: 49%; animation-delay: -.2s; }
+    .watering-spray i:nth-child(5) { left: 62%; animation-delay: -.65s; }
+    .watering-spray i:nth-child(6) { left: 74%; animation-delay: -.3s; }
+    .watering-spray i:nth-child(7) { left: 88%; animation-delay: -.5s; }
+    .watering-spray i:nth-child(8) { left: 42%; animation-delay: -.75s; }
+    @keyframes watering-fall {
+      0% { opacity: 0; transform: translate(-9px,-15px) rotate(35deg) scale(.65); }
+      18% { opacity: 1; }
+      100% { opacity: 0; transform: translate(11px,220px) rotate(35deg) scale(.8); }
+    }
+    .scene-notice {
+      position: absolute;
+      z-index: 9;
+      top: clamp(175px,30vh,320px);
+      left: 50%;
+      max-width: calc(100% - 32px);
+      padding: 10px 14px;
+      border: 1px solid var(--ui-lime);
+      background-color: #101210;
+      background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 8px 8px;
+      color: #e8ffd7;
+      font: 10px "Galmuri11", monospace;
+      text-align: center;
+      box-shadow: 3px 3px 0 #000;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%,-6px);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease, visibility .2s;
+    }
+    .scene-notice.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%,0);
+    }
+    .character-area .celebration { inset: -18% -22%; overflow: visible; }
+    .character-area .note-one { top: 28%; left: -12%; }
+    .character-area .note-two { top: 18%; right: -14%; }
+    .character-area .note-three { top: -4%; left: 28%; font-size: 20px; animation: note-dance .75s steps(4,end) .1s infinite alternate-reverse; }
+    .character-area .note-four { top: 51%; right: -20%; font-size: 22px; animation: note-dance .9s steps(4,end) .25s infinite alternate; }
+    @media (max-width: 620px) {
+      .scene-notice { top: clamp(155px,28vh,245px); padding: 8px 10px; font-size: 9px; }
+    }
+    .desk-caption {
+      position: fixed;
+      z-index: 2;
+      left: clamp(18px,4vw,58px);
+      bottom: 164px;
+      margin: 0;
+      pointer-events: none;
+    }
+    .controls {
+      width: min(940px,100%);
+      margin: auto auto 0;
+      grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr);
+    }
+    @media (max-width: 760px) {
+      .page { width: 100%; padding: calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left)); }
+      .intro { margin-bottom: 0; }
+      .controls { grid-template-columns: 1fr 1fr; margin-top: auto; }
+      .character-area { bottom: 42%; }
+      .quest-window { top: 36%; }
+    }
+    @media (max-width: 420px) {
+      .page { width: 100%; padding: calc(14px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
+      .controls { grid-template-columns: 1fr; gap: 8px; }
+      .card { min-height: 100px; padding: 8px; }
+      .character-area { left: 54%; bottom: 42%; }
+      .pixel-person { width: 96px; height: 120px; }
+    }
+    .name-tag { display: none; }
+    .intro { padding-top: clamp(40px,6vw,66px); }
+    .intro h1 {
+      margin: 0;
+      color: #f4f3eb;
+      font: 400 clamp(30px,5.5vw,64px)/1.4 "Galmuri11", monospace;
+      letter-spacing: 0;
+      text-shadow: 2px 2px 0 rgba(0,0,0,.45);
+    }
+    .humidity-actions { display: flex; align-items: center; gap: 7px; }
+    .humidity-graph {
+      margin: 0 8px 9px;
+      padding: 8px;
+      border: 1px solid #3b4339;
+      background: rgba(8,12,8,.72);
+    }
+    .humidity-graph-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #929792;
+      font: 7px var(--mono);
+      letter-spacing: .08em;
+    }
+    .humidity-graph-heading strong { color: var(--ui-lime); font-weight: 500; }
+    .humidity-graph-track {
+      height: 8px;
+      margin-top: 10px;
+      padding: 1px;
+      border: 1px solid #575d57;
+      background: #050605;
+    }
+    .humidity-graph-track i {
+      display: block;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, #43ad6a, var(--ui-lime));
+      box-shadow: 0 0 5px rgba(170,255,120,.35);
+      transition: width .3s ease;
+    }
+    .humidity-graph-axis { display: flex; justify-content: space-between; margin-top: 5px; color: #737b70; font: 7px var(--mono); }
+    .refresh-button {
+      flex: none;
+      padding: 8px 9px;
+      border: 1px solid var(--ui-lime);
+      border-radius: 0;
+      background: #111411;
+      color: var(--ui-lime);
+      font: 9px var(--mono);
+      cursor: pointer;
+      box-shadow: 2px 2px 0 #000;
+    }
+    .refresh-button:hover { background: #252b22; }
+    .window-view { background: #294c2a; }
+    .window-view:before,.window-view:after { display: none; }
+    .grass-background {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(180deg, rgba(25,36,29,.08), rgba(17,34,19,.27)),
+        url("grass.png");
+      background-position: center, center;
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+    }
+    .about-button {
+      position: fixed;
+      z-index: 20;
+      top: calc(20px + env(safe-area-inset-top));
+      left: calc(clamp(16px,4vw,58px) + env(safe-area-inset-left));
+      min-width: 88px;
+      padding: 10px 14px;
+      border: 1px solid var(--ui-lime);
+      border-radius: 0;
+      background-color: #101210;
+      background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 8px 8px;
+      color: #e8ffd7;
+      font: 10px "Galmuri11", monospace;
+      letter-spacing: .04em;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 #000;
+      transition: background-color .15s, color .15s, transform .15s;
+    }
+    .about-button:hover {
+      background-color: var(--ui-lime);
+      color: #090b08;
+      transform: translate(-1px,-1px);
+    }
+    .about-button:focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
+    .catalog-button {
+      position: fixed;
+      z-index: 20;
+      top: calc(20px + env(safe-area-inset-top));
+      left: calc(clamp(16px,4vw,58px) + env(safe-area-inset-left) + 99px);
+      min-width: 90px;
+      padding: 10px 12px;
+      border: 1px solid var(--ui-lime);
+      border-radius: 0;
+      background-color: #101210;
+      background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 8px 8px;
+      color: #e8ffd7;
+      font: 10px "Galmuri11", monospace;
+      letter-spacing: .04em;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 #000;
+      transition: background-color .15s, color .15s, transform .15s;
+    }
+    .catalog-button:hover {
+      background-color: var(--ui-lime);
+      color: #090b08;
+      transform: translate(-1px,-1px);
+    }
+    .catalog-button:focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
+    @media (max-width: 760px) {
+      .about-button { top: calc(12px + env(safe-area-inset-top)); left: calc(14px + env(safe-area-inset-left)); }
+      .catalog-button { top: calc(12px + env(safe-area-inset-top)); left: calc(113px + env(safe-area-inset-left)); }
+      .about-button,.catalog-button,.small-button,.refresh-button,.blow-button { min-height: 44px; }
+      input[type="text"] { height: 44px; }
+    }
+    .plant-catalog-dialog {
+      width: min(600px,calc(100vw - 48px));
+      max-width: none;
+      max-height: min(72vh,680px);
+      margin: auto;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid var(--ui-lime);
+      background: #101210;
+      color: #f4f3eb;
+      box-shadow: 5px 5px 0 #000;
+    }
+    .plant-catalog-dialog[open] { display: flex; flex-direction: column; }
+    .plant-catalog-dialog::backdrop { background: rgba(3,5,3,.32); backdrop-filter: blur(1px); }
+    .plant-catalog-header {
+      display: flex;
+      flex: none;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid #3b4339;
+      background-color: #11150d;
+      background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 12px 12px;
+    }
+    .plant-catalog-title { margin: 0; color: #f4f3eb; font: 500 20px "Galmuri11", monospace; }
+    .plant-catalog-close {
+      min-width: 38px;
+      min-height: 34px;
+      border: 1px solid #596052;
+      background: #0b0d0a;
+      color: var(--ui-lime);
+      font: 16px var(--mono);
+      cursor: pointer;
+    }
+    .plant-catalog-close:hover { border-color: var(--ui-lime); }
+    .plant-catalog-close:focus-visible { outline: 2px solid var(--acid); outline-offset: 2px; }
+    @media (max-width: 760px) {
+      .plant-catalog-close { min-height: 44px; }
+    }
+    .plant-catalog-grid {
+      display: grid;
+      flex: 1;
+      min-height: 0;
+      grid-template-columns: repeat(auto-fill,minmax(150px,1fr));
+      gap: 12px;
+      overflow-y: auto;
+      padding: 16px;
+      overscroll-behavior: contain;
+    }
+    .catalog-card { min-width: 0; border: 1px solid #3d453b; background: #151915; }
+    .catalog-card img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; background: #20271f; }
+    .catalog-card h3 { margin: 0; padding: 9px 10px; color: #e8ffd7; font: 11px/1.5 "Galmuri11", monospace; }
+    .plant-catalog-status { flex: none; margin: 0; padding: 0 16px 12px; color: #ffc2aa; font: 10px/1.5 var(--mono); }
+    @media (max-width: 620px) {
+      .catalog-button { left: calc(101px + env(safe-area-inset-left)); min-width: 84px; padding: 9px 10px; }
+      .about-button { left: calc(14px + env(safe-area-inset-left)); }
+      .plant-catalog-grid { grid-template-columns: repeat(auto-fill,minmax(112px,1fr)); gap: 8px; padding: 10px; }
+      .plant-catalog-header { padding: 11px 12px; }
+      .plant-catalog-status { padding: 0 12px 10px; }
+    }
+    .qr-access {
+      position: static;
+      width: min(190px,100%);
+      margin-left: auto;
+      padding: 6px;
+      border: 1px solid var(--ui-lime);
+      background-color: #101210;
+      background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 8px 8px;
+      color: #e8ffd7;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      box-shadow: 2px 2px 0 #000;
+    }
+    .qr-label { display: block; margin-bottom: 4px; color: var(--ui-lime); font: 8px var(--mono); letter-spacing: .1em; }
+    .qr-copy { display: grid; min-width: 0; gap: 3px; }
+    .qr-code { display: grid; flex: 0 0 72px; width: 72px; height: 72px; place-items: center; background: #fff; }
+    .qr-code[hidden] { display: none !important; }
+    .qr-code img,.qr-code canvas { display: block; max-width: 68px; max-height: 68px; }
+    .qr-message { margin: 0; color: #b7c1af; font: 8px/1.5 var(--mono); }
+    .about-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; padding-bottom: 10px; border-bottom: 1px solid #454c40; }
+    .about-view {
+      width: min(940px,100%);
+      margin: 0 auto;
+      padding: clamp(76px,10vh,116px) 0 42px;
+    }
+    .page > .about-view { position: relative; z-index: 2; pointer-events: auto; }
+    .page > .intro[hidden],.page > .desk[hidden],.page > .controls[hidden] { display: none !important; }
+    .about-sheet {
+      padding: clamp(20px,4vw,40px);
+      border: 1px solid rgba(170,255,120,.48);
+      background-color: #11150d;
+      background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 12px 12px;
+      box-shadow: 5px 5px 0 #000;
+    }
+    .about-tabs { display: flex; gap: 7px; margin: 0; padding: 0; }
+    .about-tab {
+      padding: 9px 13px;
+      border: 1px solid #454c40;
+      border-radius: 0;
+      background: #0b0d0a;
+      color: #a0a69a;
+      font: 10px var(--mono);
+      cursor: pointer;
+    }
+    .about-tab[aria-selected="true"] {
+      border-color: var(--ui-lime);
+      background: rgba(170,255,120,.1);
+      color: #e8ffd7;
+      box-shadow: 2px 2px 0 #000;
+    }
+    .about-tab:focus-visible { outline: 2px solid var(--acid); outline-offset: 2px; }
+    .about-panel[hidden] { display: none !important; }
+    .design-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+    .design-card {
+      min-width: 0;
+      padding: 17px;
+      border: 1px solid #454c40;
+      background: rgba(8,10,8,.82);
+      box-shadow: 2px 2px 0 rgba(0,0,0,.7);
+    }
+    .design-card h3 { margin: 0 0 14px; color: #eff3e8; font: 500 11px var(--mono); letter-spacing: .04em; }
+    .design-card h3 span { margin-right: 7px; color: var(--ui-lime); font-size: 9px; }
+    .design-swatches { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+    .design-swatch { min-width: 0; padding: 7px; border: 1px solid #343a32; color: #c1c5bb; font: 9px/1.5 var(--mono); }
+    .design-swatch i { display: block; height: 22px; margin-bottom: 6px; border: 1px solid rgba(255,255,255,.18); }
+    .design-swatch code { display: block; color: #858b80; font: 8px var(--mono); }
+    .design-type-display { margin: 4px 0 7px; color: #f4f3eb; font: 24px/1.25 "Galmuri11",monospace; }
+    .design-type-body { color: #b7bcb1; font: 12px/1.7 var(--body); }
+    .design-type-label { display: block; margin: 6px 0 14px; color: var(--ui-lime); font: 8px var(--mono); letter-spacing: .08em; }
+    .design-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .design-tags span { padding: 7px 9px; border: 1px solid #606d56; background: #151915; color: #cce8b6; font: 8px var(--mono); }
+    .design-note { margin: 12px 0 0; color: #8f9689; font: 10px/1.7 var(--body); }
+    .about-kicker {
+      color: var(--ui-lime);
+      font: 9px var(--mono);
+      letter-spacing: .14em;
+    }
+    .about-title {
+      margin: 14px 0 8px;
+      color: #f4f3eb;
+      font: 400 clamp(30px,5vw,54px)/1.2 "Galmuri11",monospace;
+    }
+    .about-summary { margin: 0 0 8px; color: var(--ui-lime); font: 12px/1.7 var(--mono); }
+    .about-intro { max-width: 760px; margin: 0; color: #b5baaf; font: 13px/1.9 var(--body); }
+    .about-concept {
+      display: grid;
+      grid-template-columns: minmax(130px,.38fr) 1fr;
+      gap: 22px;
+      margin-top: 25px;
+      padding: 18px;
+      border: 1px solid rgba(170,255,120,.55);
+      background: rgba(170,255,120,.045);
+    }
+    .concept-label,.about-section-index { color: var(--ui-lime); font: 9px var(--mono); letter-spacing: .12em; }
+    .about-concept h3 { margin: 0 0 7px; color: #f4f3eb; font: 500 16px/1.5 var(--body); }
+    .about-concept p { margin: 0; color: #a0a69a; font: 11px/1.8 var(--body); }
+    .about-section { margin-top: 29px; }
+    .about-section-heading { margin-bottom: 12px; }
+    .about-section-heading h3 { margin: 5px 0 0; color: #eff3e8; font: 500 15px var(--body); }
+    .keyword-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+    .keyword-card,.experience-card {
+      min-width: 0;
+      padding: 16px;
+      border: 1px solid #454c40;
+      background: rgba(8,10,8,.82);
+      box-shadow: 2px 2px 0 rgba(0,0,0,.7);
+    }
+    .keyword-number { color: var(--ui-lime); font: 9px var(--mono); }
+    .keyword-card h4 { display: flex; align-items: baseline; gap: 8px; margin: 9px 0; color: #f4f3eb; font: 500 16px var(--body); }
+    .keyword-card h4 span { color: #858b80; font: 8px var(--mono); letter-spacing: .08em; }
+    .keyword-card p,.experience-card p { margin: 0; color: #a0a69a; font: 11px/1.8 var(--body); }
+    .experience-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+    .experience-label { color: var(--ui-lime); font: 8px var(--mono); letter-spacing: .12em; }
+    .experience-card h4 { margin: 8px 0; color: #f4f3eb; font: 500 15px var(--body); }
+    .flow-list { display: grid; gap: 8px; }
+    .flow-step {
+      display: grid;
+      grid-template-columns: 30px 1fr minmax(100px,160px);
+      align-items: start;
+      gap: 12px;
+      padding: 11px 12px;
+      border: 1px solid #343a32;
+      background: #101310;
+      color: #c5cabb;
+    }
+    .flow-step > b { color: var(--ui-lime); font: 10px var(--mono); }
+    .flow-step strong { display: block; margin-bottom: 3px; color: #edf2e8; font: 500 11px var(--body); }
+    .flow-step p { margin: 0; color: #92998e; font: 10px/1.7 var(--body); }
+    .flow-step > span:last-child { color: #858b80; font: 8px var(--mono); text-align: right; letter-spacing: .05em; }
+    .about-section:last-child { padding-bottom: 4px; }
+    @media (max-width: 760px) {
+      .about-concept { grid-template-columns: 1fr; gap: 10px; }
+      .keyword-grid { grid-template-columns: 1fr; }
+      .experience-grid { grid-template-columns: 1fr; }
+      .design-grid { grid-template-columns: 1fr; }
+      .flow-step { grid-template-columns: 24px 1fr; }
+      .flow-step > span:last-child { grid-column: 2; text-align: left; }
+    }
+    @media (max-width: 760px) {
+      .about-toolbar { align-items: flex-start; }
+    }
+    @media (max-width: 620px) {
+      .about-button { left: calc(14px + env(safe-area-inset-left)); min-width: 76px; padding: 9px 11px; }
+      .catalog-button { left: calc(101px + env(safe-area-inset-left)); }
+      .about-view { padding-top: 68px; }
+      .about-sheet { padding: 18px 14px; }
+      .keyword-card,.experience-card { padding: 14px; }
+    }
+    @media (max-width: 420px) {
+      .about-button { left: calc(12px + env(safe-area-inset-left)); }
+      .catalog-button { left: calc(99px + env(safe-area-inset-left)); }
+    }
   </style>
 </head>
 <body>
-  <main class="page">
-    <header class="topbar">
-      <div class="brand"><span class="brand-icon" aria-hidden="true">←</span><span>WINDOW WEATHER CLUB</span></div>
-      <span class="top-note">A little humidity-powered interaction</span>
+  <button class="about-button" id="aboutToggle" type="button" aria-controls="aboutView" aria-expanded="false" aria-label="Open design system">About</button>
+  <button class="catalog-button" id="catalogToggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="plantCatalog">식물도감</button>
+  <dialog class="plant-catalog-dialog" id="plantCatalog" aria-labelledby="plantCatalogTitle">
+    <header class="plant-catalog-header">
+      <div>
+        <h2 class="plant-catalog-title" id="plantCatalogTitle">식물도감</h2>
+      </div>
+      <button class="plant-catalog-close" id="plantCatalogClose" type="button" aria-label="식물도감 닫기">×</button>
     </header>
-
+    <div class="plant-catalog-grid" id="plantCatalogGrid" aria-busy="true"></div>
+    <p class="plant-catalog-status" id="plantCatalogStatus" role="status" aria-live="polite"></p>
+  </dialog>
+  <main class="page">
     <section class="intro">
-      <div><p class="eyebrow">A LITTLE LETTER ON THE WINDOW</p><h1>A little note for you.</h1></div>
-      <p class="intro-copy">When your breath fogs the glass, write a message you'd like to share.<br>As it clears, your words arrive like a little gift.</p>
+      <h1>Give a little sprout a drink</h1>
     </section>
 
-    <section class="desk" aria-label="Pixel character interaction preview">
+    <section class="desk" aria-label="Pixel plant interaction preview">
       <div class="screen" id="screen">
         <div class="screen-content">
           <div class="window-view" aria-hidden="true">
+            <div class="grass-background"></div>
             <div class="pixel-growth"><i></i></div>
           </div>
           <div class="game-hud" aria-hidden="true">
             <div class="player-level"><span>LV</span><b>01</b></div>
             <div class="player-status">
-              <strong>WINDOW FOREST</strong>
-              <span>WANDERER · CHANNEL 01</span>
+              <strong>SPROUT STATION</strong>
+              <span>GROWING · CHANNEL 01</span>
             </div>
             <div class="humidity-hud">
               <span>RH</span>
@@ -1053,251 +1672,749 @@
               <b><span id="hudHumidity">45</span>%</b>
             </div>
           </div>
-          <div class="quest-window" aria-hidden="true">
-            <div class="quest-title"><span>NEW QUEST</span><b>!</b></div>
-            <strong>A little note on the window</strong>
-            <p>When the air changes,<br>let your words grow.</p>
-            <div class="quest-reward"><span>REWARD</span><b>✦</b> KIND WORDS</div>
-          </div>
           <div class="scene-meta" aria-hidden="true">
-            <span>WORLD MAP</span>
-            <b>WINDOW FOREST</b>
+            <span>GROWING ZONE</span>
+            <b>SPROUT STATION</b>
             <div class="mini-map"><i></i><i></i><i></i><i></i><i></i></div>
-            <small>CHANNEL 01 · SAFE AREA</small>
+            <small>HUMIDITY · SAFE AREA</small>
           </div>
           <div class="ground-platform" aria-hidden="true"></div>
-          <div class="character-area" id="character">
-            <div class="name-tag" id="nameTag">Waiting for your name</div>
+          <div class="character-area" id="character" role="button" tabindex="0" aria-label="Move the pixel sprout" aria-pressed="false" aria-keyshortcuts="Enter Space ArrowUp ArrowDown ArrowLeft ArrowRight">
+            <div class="name-tag" id="nameTag">새싹</div>
             <div class="pixel-person" id="pixelPerson">
-              <svg viewBox="0 0 32 40" role="img" aria-label="Pixel adventure character">
+              <svg viewBox="0 0 32 40" role="img" aria-label="Pixel sprout character">
                 <g shape-rendering="crispEdges">
-                  <g fill="#241b1b">
-                    <rect x="10" y="2" width="12" height="2"/><rect x="7" y="4" width="18" height="2"/>
-                    <rect x="5" y="6" width="22" height="5"/><rect x="4" y="10" width="4" height="8"/>
-                    <rect x="24" y="10" width="4" height="8"/><rect x="6" y="17" width="20" height="4"/>
-                    <rect x="8" y="20" width="16" height="2"/><rect x="8" y="22" width="16" height="10"/>
-                    <rect x="9" y="31" width="14" height="2"/><rect x="10" y="32" width="5" height="5"/>
-                    <rect x="17" y="32" width="5" height="5"/><rect x="9" y="36" width="7" height="3"/>
-                    <rect x="16" y="36" width="7" height="3"/>
+                  <g class="seedling-plant" fill="#36522f">
+                    <rect x="15" y="12" width="3" height="15"/>
+                    <rect x="10" y="8" width="6" height="3"/><rect x="8" y="6" width="4" height="4"/>
+                    <rect x="18" y="7" width="5" height="3"/><rect x="21" y="5" width="4" height="4"/>
+                    <rect x="14" y="10" width="5" height="3"/>
                   </g>
-                  <g fill="#553126">
-                    <rect x="10" y="3" width="12" height="2"/><rect x="7" y="5" width="18" height="3"/>
-                    <rect x="6" y="8" width="20" height="3"/><rect x="5" y="11" width="3" height="5"/>
-                    <rect x="24" y="11" width="3" height="5"/><rect x="8" y="9" width="16" height="3"/>
+                  <g class="seedling-plant" fill="#8fbf62">
+                    <rect x="10" y="7" width="5" height="2"/><rect x="9" y="8" width="4" height="2"/>
+                    <rect x="19" y="6" width="4" height="2"/><rect x="20" y="8" width="4" height="2"/>
+                    <rect x="16" y="11" width="2" height="15"/>
                   </g>
-                  <g fill="#9b5638">
-                    <rect x="10" y="5" width="3" height="1"/><rect x="14" y="4" width="3" height="1"/>
-                    <rect x="19" y="6" width="3" height="1"/><rect x="7" y="9" width="3" height="2"/>
-                    <rect x="20" y="9" width="4" height="2"/>
+                  <g class="grown-plant" id="plantShape"></g>
+                  <g fill="#d9a95e">
+                    <rect x="8" y="27" width="16" height="2"/><rect x="9" y="29" width="14" height="7"/>
+                    <rect x="11" y="36" width="10" height="2"/><rect x="7" y="27" width="2" height="3"/>
+                    <rect x="23" y="27" width="2" height="3"/>
                   </g>
-                  <g fill="#f4c394">
-                    <rect x="8" y="10" width="16" height="9"/><rect x="6" y="12" width="2" height="4"/>
-                    <rect x="24" y="12" width="2" height="4"/><rect x="13" y="19" width="6" height="3"/>
-                    <rect x="6" y="26" width="3" height="3"/><rect x="23" y="26" width="3" height="3"/>
+                  <g fill="#f0c978">
+                    <rect x="10" y="29" width="12" height="2"/><rect x="10" y="31" width="12" height="4"/>
                   </g>
-                  <g fill="#e58d83">
-                    <rect x="9" y="15" width="2" height="1"/><rect x="21" y="15" width="2" height="1"/>
+                  <g class="neutral-face" fill="#263128">
+                    <rect x="12" y="31" width="2" height="2"/><rect x="19" y="31" width="2" height="2"/>
+                    <rect x="15" y="34" width="3" height="1"/>
                   </g>
-                  <g class="neutral-face" fill="#352322">
-                    <rect x="11" y="13" width="2" height="2"/><rect x="19" y="13" width="2" height="2"/>
-                    <rect x="14" y="17" width="4" height="1"/>
+                  <g class="watering-face" fill="#263128">
+                    <rect x="11" y="31" width="4" height="1"/><rect x="18" y="31" width="4" height="1"/>
+                    <rect x="14" y="33" width="5" height="1"/><rect x="13" y="34" width="1" height="1"/>
+                    <rect x="19" y="34" width="1" height="1"/><rect x="12" y="35" width="2" height="1"/>
+                    <rect x="19" y="35" width="2" height="1"/>
                   </g>
-                  <g class="happy-face" fill="#352322">
-                    <rect x="10" y="14" width="1" height="1"/><rect x="11" y="13" width="1" height="1"/>
-                    <rect x="12" y="14" width="1" height="1"/><rect x="19" y="14" width="1" height="1"/>
-                    <rect x="20" y="13" width="1" height="1"/><rect x="21" y="14" width="1" height="1"/>
-                    <rect x="13" y="17" width="6" height="1"/>
+                  <g class="happy-face" fill="#263128">
+                    <rect x="12" y="31" width="2" height="2"/><rect x="19" y="31" width="2" height="2"/>
+                    <rect x="14" y="33" width="4" height="1"/><rect x="13" y="32" width="1" height="1"/>
+                    <rect x="18" y="32" width="1" height="1"/><rect x="15" y="34" width="2" height="1"/>
                   </g>
-                  <g fill="#f5ed00">
-                    <rect x="23" y="7" width="3" height="2"/><rect x="25" y="5" width="2" height="3"/>
-                    <rect x="14" y="21" width="4" height="2"/>
-                  </g>
-                  <g fill="#273c32">
-                    <rect x="9" y="22" width="14" height="2"/><rect x="8" y="24" width="16" height="6"/>
-                    <rect x="9" y="30" width="14" height="2"/><rect x="10" y="32" width="5" height="3"/>
-                    <rect x="17" y="32" width="5" height="3"/>
-                  </g>
-                  <g fill="#6d8b63">
-                    <rect x="10" y="23" width="12" height="2"/><rect x="9" y="25" width="14" height="4"/>
-                    <rect x="11" y="29" width="10" height="2"/>
-                  </g>
-                  <g fill="#f5ed00">
-                    <rect x="14" y="23" width="4" height="2"/><rect x="15" y="25" width="2" height="4"/>
-                    <rect x="12" y="29" width="8" height="1"/>
-                  </g>
-                  <g fill="#482b26">
-                    <rect x="9" y="36" width="7" height="3"/><rect x="16" y="36" width="7" height="3"/>
-                    <rect x="8" y="38" width="8" height="1"/><rect x="16" y="38" width="8" height="1"/>
-                  </g>
-                  <g class="neutral-arms">
-                    <rect x="6" y="23" width="3" height="5" fill="#273c32"/>
-                    <rect x="23" y="23" width="3" height="5" fill="#273c32"/>
-                    <rect x="6" y="28" width="3" height="2" fill="#f4c394"/>
-                    <rect x="23" y="28" width="3" height="2" fill="#f4c394"/>
-                  </g>
-                  <g class="happy-arms">
-                    <rect x="4" y="19" width="3" height="5" fill="#273c32"/>
-                    <rect x="3" y="16" width="3" height="4" fill="#f4c394"/>
-                    <rect x="25" y="19" width="3" height="5" fill="#273c32"/>
-                    <rect x="26" y="16" width="3" height="4" fill="#f4c394"/>
-                    <rect x="2" y="15" width="3" height="2" fill="#f4c394"/>
-                    <rect x="27" y="15" width="3" height="2" fill="#f4c394"/>
+                  <g class="happy-face" fill="#e98d76">
+                    <rect x="10" y="33" width="2" height="1"/><rect x="22" y="33" width="2" height="1"/>
                   </g>
                 </g>
               </svg>
             </div>
+            <div class="celebration" aria-hidden="true">
+              <span class="music-note note-one">♪</span>
+              <span class="music-note note-two">♫</span>
+              <span class="music-note note-three">♫</span>
+              <span class="music-note note-four">♪</span>
+            </div>
           </div>
-          <div class="present" aria-hidden="true">
-            <span class="present-box"></span><span class="present-lid"></span>
-            <i class="present-spark one"></i><i class="present-spark two"></i>
-            <i class="present-spark three"></i><i class="present-spark four"></i>
+          <div class="watering-spray" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
           </div>
-          <div class="celebration" aria-hidden="true">
-            <span class="music-note note-one">♪</span><span class="music-note note-two">♫</span>
-            <i class="pixel-confetti confetti-one"></i><i class="pixel-confetti confetti-two"></i>
-            <i class="pixel-confetti confetti-three"></i><i class="pixel-confetti confetti-four"></i>
-          </div>
-          <div class="reveal-message"><span class="tiny">A GIFT FOR YOU</span><p id="giftText">You did great today.</p></div>
-          <div class="fog"></div>
-          <div class="glass-writing"><span id="glassText"></span></div>
+          <div class="scene-notice" id="sceneNotice" role="status" aria-live="polite" aria-atomic="true"></div>
         </div>
       </div>
-      <div class="desk-caption">YOUR LITTLE WINDOW · LIVE PREVIEW</div>
     </section>
 
     <section class="controls" aria-label="Interaction test controls">
       <div class="card">
-        <div class="card-label"><b>내 이름</b><span class="step-number">01</span></div>
+        <div class="card-label"><b>원하는 식물</b></div>
         <form class="field-row" id="nameForm">
-          <input id="nameInput" type="text" maxlength="12" placeholder="이름을 적어주세요" aria-label="내 이름">
+          <input id="nameInput" type="text" maxlength="18" placeholder="예: 몬스테라" aria-label="원하는 식물">
           <button class="small-button" type="submit">입력</button>
         </form>
-        <p class="helper">캐릭터 이름표에 표시돼요.</p>
       </div>
 
       <div class="card">
-        <div class="card-label"><b>DHT22 · 습도 감지</b><button class="blow-button" id="blowButton" type="button">후— 불어보기</button></div>
-        <div class="humidity-read"><span class="humidity-number" id="humidityNumber">45</span><span class="humidity-unit">% RH</span><span class="humidity-status" id="humidityStatus">창문이 맑아요</span></div>
-        <input id="humiditySlider" type="range" min="35" max="90" value="45" aria-label="테스트 습도 조절">
-        <div class="range-labels"><span>35%</span><span>습도 시뮬레이터</span><span>90%</span></div>
-      </div>
-
-      <div class="card">
-        <div class="card-label"><b>유리창에 쓸 말</b><span class="step-number">02</span></div>
-        <textarea id="messageInput" maxlength="60" placeholder="전하고 싶은 말을 적어주세요" aria-label="유리창에 쓸 말"></textarea>
-        <p class="write-status" id="writeStatus">습도가 오르면 글씨가 보여요</p>
+        <div class="card-label">
+          <b>습도 감지</b>
+          <div class="humidity-actions">
+            <button class="refresh-button" id="refreshButton" type="button">새로고침</button>
+            <button class="blow-button" id="blowButton" type="button">후— 물 뿌리기</button>
+          </div>
+        </div>
+        <div class="humidity-read"><span class="humidity-number" id="humidityNumber">45</span><span class="humidity-unit">% RH</span><span class="humidity-status" id="humidityStatus">새싹이 기다리고 있어요</span></div>
+        <div class="humidity-graph" id="humidityGraph" role="img" aria-label="현재 습도 45% RH">
+          <div class="humidity-graph-heading"><span>HUMIDITY LEVEL</span><strong id="humidityGraphValue">45%</strong></div>
+          <div class="humidity-graph-track"><i id="humidityGraphFill"></i></div>
+          <div class="humidity-graph-axis"><span>0%</span><span>100%</span></div>
+        </div>
       </div>
     </section>
-    <footer class="footer"><span>As humidity rises, the glass fogs. As it falls, your message arrives as a gift.</span><span>TEST MODE · SENSOR SIMULATOR</span></footer>
+    <section class="about-view" id="aboutView" aria-label="웹페이지 소개 및 디자인 시스템" hidden>
+      <div class="about-sheet">
+        <div class="about-toolbar">
+          <div class="about-tabs" role="tablist" aria-label="About 페이지 메뉴">
+            <button class="about-tab" id="aboutIntroTab" type="button" role="tab" aria-selected="true" aria-controls="introPanel" tabindex="0">소개</button>
+            <button class="about-tab" id="aboutDesignTab" type="button" role="tab" aria-selected="false" aria-controls="designSystemPanel" tabindex="-1">디자인 시스템</button>
+          </div>
+          <aside class="qr-access" id="qrAccess" aria-label="모바일 접속 QR 코드">
+            <div class="qr-code" id="qrCodeImage" role="img" aria-label="모바일로 정원 페이지 열기" hidden></div>
+            <div class="qr-copy">
+              <span class="qr-label">MOBILE GARDEN</span>
+              <p class="qr-message" id="qrMessage" role="status" aria-live="polite">웹 주소로 열면 QR이 표시됩니다.</p>
+            </div>
+          </aside>
+        </div>
+        <div class="about-panel" id="introPanel" role="tabpanel" aria-labelledby="aboutIntroTab">
+        <div class="about-kicker">SPROUT STATION / PROJECT GUIDE 01</div>
+        <h2 class="about-title" id="aboutTitle" tabindex="-1">나만의 정원</h2>
+        <p class="about-summary">물을 뿌려 식물을 키워내는 반응형 경험</p>
+        <p class="about-intro">온라인에서 원하는 식물을 키우면, 오프라인 공간에는 향기가 퍼지고 조명이 켜졌다 꺼집니다. 화면 속 식물이 곁에 있는 듯한 감각을 만들고, 실제로 물을 주는 행동은 온라인 식물의 반응으로 이어집니다.</p>
+
+        <section class="about-concept" aria-labelledby="conceptTitle">
+          <div class="concept-label">INTENT / CONCEPT</div>
+          <div>
+            <h3 id="conceptTitle">일상의 작은 액션이 차가운 공간에 따뜻한 리액션으로 돌아옵니다.</h3>
+            <p>나만의 정원에서 키우는 내 식물. 물을 주고, 자라는 모습을 보고, 향기와 조명의 반응을 느끼며 온라인과 오프라인이 이어지는 교감을 경험합니다.</p>
+          </div>
+        </section>
+
+        <section class="about-section" aria-labelledby="keywordsTitle">
+          <div class="about-section-heading">
+            <div class="about-section-index">01 / KEYWORDS</div>
+            <h3 id="keywordsTitle">경험을 만드는 세 가지 키워드</h3>
+          </div>
+          <div class="keyword-grid">
+            <article class="keyword-card">
+              <span class="keyword-number">01</span>
+              <h4>식물 <span>PLANT</span></h4>
+              <p>식물은 자라나기 전 새싹의 모습으로 나를 기다립니다. 원하는 식물을 정하고 물을 주면, 새싹은 그 식물의 캐릭터로 자라납니다.</p>
+            </article>
+            <article class="keyword-card">
+              <span class="keyword-number">02</span>
+              <h4>향기 <span>SCENT</span></h4>
+              <p>식물이 자라는 순간 오프라인 공간에 향기가 퍼집니다. 조명의 빛과 함께 화면 속 식물이 실제로 곁에 있는 듯한 감각을 더합니다.</p>
+            </article>
+            <article class="keyword-card">
+              <span class="keyword-number">03</span>
+              <h4>액션 - 리액션 <span>ACTION / REACTION</span></h4>
+              <p>오프라인에서 물을 주는 행동이 센서를 통해 온라인 식물의 반응으로 이어집니다. 식물의 성장은 다시 향기와 조명으로 공간에 돌아옵니다.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="about-section" aria-labelledby="experienceTitle">
+          <div class="about-section-heading">
+            <div class="about-section-index">02 / EXPERIENCE</div>
+            <h3 id="experienceTitle">웹사이트와 조명 인터랙션</h3>
+          </div>
+          <div class="experience-grid">
+            <article class="experience-card">
+              <div class="experience-label">MAIN UI / ONLINE</div>
+              <h4>나만의 정원</h4>
+              <p>게이미피케이션 요소를 바탕으로 습도와 성장 상태를 보여주는 메인 UI입니다. 픽셀 그래픽으로 새싹을 표현하고, 사용자가 고른 식물이 자라는 과정을 담습니다.</p>
+            </article>
+            <article class="experience-card">
+              <div class="experience-label">LIGHT / SENSOR / OFFLINE</div>
+              <h4>공간으로 이어지는 반응</h4>
+              <p>조명에 물을 뿌리면 온·습도 센서가 습도 상승을 감지합니다. 습도가 오르는 동안 온라인 식물은 물을 맞고, 습도가 내려가면 내가 고른 식물로 자랍니다. 오프라인에서는 조명이 켜졌다 꺼지고 향기가 퍼집니다.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="about-section" aria-labelledby="flowTitle">
+          <div class="about-section-heading">
+            <div class="about-section-index">03 / ACTION → REACTION</div>
+            <h3 id="flowTitle">하나의 행동이 두 공간을 연결합니다</h3>
+          </div>
+          <div class="flow-list">
+            <div class="flow-step"><b>01</b><div><strong>물을 뿌리다</strong><p>오프라인 조명에 물을 주는 작은 행동에서 시작합니다.</p></div><span>OFFLINE ACTION</span></div>
+            <div class="flow-step"><b>02</b><div><strong>센서가 감지하다</strong><p>온·습도 센서가 습도 상승을 감지해 온라인 정원에 전달합니다.</p></div><span>SENSOR RESPONSE</span></div>
+            <div class="flow-step"><b>03</b><div><strong>식물이 자라나다</strong><p>습도가 오르면 새싹이 물을 맞고, 습도가 내려가면서 내가 고른 식물로 자랍니다.</p></div><span>ONLINE GROWTH</span></div>
+            <div class="flow-step"><b>04</b><div><strong>공간에 향기와 빛이 돌아오다</strong><p>향기와 조명의 변화가 실제 식물이 곁에 있는 듯한 존재감을 만듭니다.</p></div><span>OFFLINE REACTION</span></div>
+          </div>
+        </section>
+        </div>
+        <section class="about-panel" id="designSystemPanel" role="tabpanel" aria-labelledby="aboutDesignTab" hidden>
+          <div class="about-kicker">SPROUT STATION / VISUAL SPEC 02</div>
+          <h2 class="about-title" id="designTitle" tabindex="-1">디자인 시스템</h2>
+          <p class="about-summary">게이미피케이션의 규칙과 픽셀 UI로 완성한 나만의 정원</p>
+          <div class="design-grid">
+            <section class="design-card" aria-labelledby="designPaletteTitle">
+              <h3 id="designPaletteTitle"><span>01</span> COLOR PALETTE</h3>
+              <div class="design-swatches">
+                <div class="design-swatch"><i style="background:#090b08"></i>Night<code>#090B08</code></div>
+                <div class="design-swatch"><i style="background:#11150d"></i>Screen<code>#11150D</code></div>
+                <div class="design-swatch"><i style="background:#f5ed00"></i>Signal<code>#F5ED00</code></div>
+                <div class="design-swatch"><i style="background:#aaff78"></i>Sprout<code>#AAFF78</code></div>
+                <div class="design-swatch"><i style="background:#8fbf62"></i>Leaf<code>#8FBF62</code></div>
+                <div class="design-swatch"><i style="background:#d9a95e"></i>Pot<code>#D9A95E</code></div>
+              </div>
+            </section>
+            <section class="design-card" aria-labelledby="designTypeTitle">
+              <h3 id="designTypeTitle"><span>02</span> TYPOGRAPHY</h3>
+              <div class="design-type-display">나만의 정원</div>
+              <span class="design-type-label">GALMURI11 / 픽셀 타이틀</span>
+              <div class="design-type-body">습도와 식물의 상태를 명확하게 전달하는 인터페이스 글꼴</div>
+              <span class="design-type-label">PRETENDARD / UI TEXT</span>
+            </section>
+            <section class="design-card" aria-labelledby="designLanguageTitle">
+              <h3 id="designLanguageTitle"><span>03</span> VISUAL LANGUAGE</h3>
+              <div class="design-tags"><span>PIXEL ART</span><span>CRISP EDGE</span><span>GRID PANEL</span><span>GRASS FIELD</span><span>GAME HUD</span></div>
+              <p class="design-note">8px 간격 리듬 · 네모난 모서리 · 라임색 1px 테두리 · 픽셀 그림자</p>
+            </section>
+            <section class="design-card" aria-labelledby="designMotionTitle">
+              <h3 id="designMotionTitle"><span>04</span> MOTION & RESPONSE</h3>
+              <div class="flow-list">
+                <div class="flow-step"><b>01</b><div><strong>물주기</strong><p>물방울과 새싹의 짧은 흔들림으로 액션을 표현</p></div><span>WATERING</span></div>
+                <div class="flow-step"><b>02</b><div><strong>성장</strong><p>잎이 자라나는 픽셀 애니메이션과 부드러운 전환</p></div><span>GROW</span></div>
+                <div class="flow-step"><b>03</b><div><strong>리빌</strong><p>습도가 내려가면 식물 캐릭터가 정원에 드러남</p></div><span>REVEAL</span></div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </section>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script>
     const screen = document.querySelector("#screen");
-    const humiditySlider = document.querySelector("#humiditySlider");
     const humidityNumber = document.querySelector("#humidityNumber");
     const humidityStatus = document.querySelector("#humidityStatus");
     const humidityMeterFill = document.querySelector("#humidityMeterFill");
+    const humidityGraph = document.querySelector("#humidityGraph");
+    const humidityGraphValue = document.querySelector("#humidityGraphValue");
+    const humidityGraphFill = document.querySelector("#humidityGraphFill");
     const hudHumidity = document.querySelector("#hudHumidity");
-    const messageInput = document.querySelector("#messageInput");
-    const glassText = document.querySelector("#glassText");
-    const giftText = document.querySelector("#giftText");
-    const writeStatus = document.querySelector("#writeStatus");
     const nameInput = document.querySelector("#nameInput");
     const nameTag = document.querySelector("#nameTag");
     const pixelPerson = document.querySelector("#pixelPerson");
     const character = document.querySelector("#character");
+    const sceneNotice = document.querySelector("#sceneNotice");
     const toast = document.querySelector("#toast");
-    let fogged = false;
-    let revealTimer;
+    const aboutToggle = document.querySelector("#aboutToggle");
+    const catalogToggle = document.querySelector("#catalogToggle");
+    const plantCatalogDialog = document.querySelector("#plantCatalog");
+    const plantCatalogClose = document.querySelector("#plantCatalogClose");
+    const plantCatalogGrid = document.querySelector("#plantCatalogGrid");
+    const plantCatalogStatus = document.querySelector("#plantCatalogStatus");
+    const qrCodeImage = document.querySelector("#qrCodeImage");
+    const qrMessage = document.querySelector("#qrMessage");
+    const gardenSections = [...document.querySelectorAll(".page > .intro, .page > .desk, .page > .controls")];
+    const aboutView = document.querySelector("#aboutView");
+    const aboutTitle = document.querySelector("#aboutTitle");
+    const aboutTabs = [...document.querySelectorAll(".about-tab")];
+    const aboutPanels = [...document.querySelectorAll(".about-panel")];
+    let watered = false;
+    let selectedPlant = "";
     let toastTimer;
+    let previousHumidity = Number(humidityNumber.textContent);
+    let humidityRising = false;
+    let humidityDemoInterval = null;
+    let plantCatalogLoaded = false;
+    let activePointerId = null;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragMoved = false;
+    let characterSelected = false;
+
+    function renderMobileQr() {
+      const localHosts = ["localhost", "127.0.0.1", "0.0.0.0", "::1", "[::1]"];
+      if (!["http:", "https:"].includes(location.protocol)) {
+        qrMessage.textContent = "웹 주소로 열면 QR이 표시됩니다.";
+        return;
+      }
+      if (localHosts.includes(location.hostname.toLowerCase())) {
+        qrMessage.textContent = "휴대폰에서 접근 가능한 네트워크 주소로 열어 주세요.";
+        return;
+      }
+      if (typeof QRCode === "undefined") {
+        qrMessage.textContent = "QR을 불러오지 못했습니다. 페이지를 새로고침해 주세요.";
+        return;
+      }
+      try {
+        new QRCode(qrCodeImage, {
+          text: location.href,
+          width: 112,
+          height: 112,
+          colorDark: "#11150d",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+        qrCodeImage.hidden = false;
+        qrMessage.textContent = "휴대폰 카메라로 스캔하세요.";
+      } catch (error) {
+        console.error("Could not create mobile access QR code.", error);
+        qrMessage.textContent = "QR 생성에 실패했습니다. 접속 주소를 확인해 주세요.";
+      }
+    }
+
+    renderMobileQr();
 
     function updateHumidity(value) {
       const humidity = Number(value);
-      humidityNumber.textContent = humidity;
-      hudHumidity.textContent = humidity;
-      humiditySlider.value = humidity;
-      humidityMeterFill.style.width = `${((humidity - 35) / 55) * 100}%`;
+      const humidityLabel = Number.isInteger(humidity) ? String(humidity) : humidity.toFixed(1);
+      const normalizedHumidity = Math.min(100, Math.max(0, humidity));
+      humidityNumber.textContent = humidityLabel;
+      hudHumidity.textContent = humidityLabel;
+      humidityMeterFill.style.width = `${normalizedHumidity}%`;
+      humidityGraphValue.textContent = `${humidityLabel}%`;
+      humidityGraphFill.style.width = `${normalizedHumidity}%`;
+      humidityGraph.setAttribute("aria-label", `현재 습도 ${humidityLabel}% RH`);
       if (humidity >= 70) {
-        fogged = true;
-        clearTimeout(revealTimer);
-        screen.classList.add("is-foggy");
+        watered = true;
+        screen.classList.add("is-watering");
+        screen.classList.remove("is-growing");
         screen.classList.remove("is-revealed");
-        pixelPerson.classList.remove("smile");
+        pixelPerson.classList.add("watering");
+        pixelPerson.classList.remove("is-grown", "smile");
+        nameTag.textContent = "새싹";
+        character.setAttribute("aria-label", "Move the pixel sprout");
         character.classList.remove("excited");
-        humidityStatus.textContent = "김이 서렸어요";
-        writeStatus.textContent = messageInput.value.trim() ? "창문에 글씨가 적혔어요" : "메시지를 입력해보세요";
-        writeStatus.classList.toggle("ready", Boolean(messageInput.value.trim()));
-      } else if (humidity <= 56 && fogged) {
-        screen.classList.remove("is-foggy");
-        messageInput.value = "";
-        renderHandwriting("");
-        writeStatus.textContent = "습도가 오르면 글씨가 보여요";
-        writeStatus.classList.remove("ready");
-        humidityStatus.textContent = "선물이 도착했어요";
-        revealTimer = setTimeout(() => {
+        humidityStatus.textContent = "새싹에 물을 주고 있어요";
+        setSceneNotice("새싹에 물을 주고 있어요");
+      } else if (watered) {
+        screen.classList.remove("is-watering");
+        screen.classList.add("is-growing");
+        pixelPerson.classList.remove("watering");
+        pixelPerson.classList.add("is-grown", "smile");
+        const plant = selectedPlant || "새 식물";
+        setPlantAppearance(plant);
+        nameTag.textContent = plant;
+        character.setAttribute("aria-label", `Move the ${plant} character`);
+        pixelPerson.querySelector("svg").setAttribute("aria-label", `${plant} pixel plant character`);
+        if (humidity <= 56) {
           screen.classList.add("is-revealed");
-          pixelPerson.classList.add("smile");
+          humidityStatus.textContent = "식물이 자라났어요";
           character.classList.add("excited");
-        }, 650);
-        fogged = false;
-      } else if (humidity > 56) {
-        humidityStatus.textContent = "습도가 내려가는 중";
-        clearTimeout(revealTimer);
+          setSceneNotice(getGrowthNotice(plant));
+          watered = false;
+        } else {
+          humidityStatus.textContent = humidity < previousHumidity ? "새싹이 자라나고 있어요" : "습기가 다시 차오르고 있어요";
+          setSceneNotice("");
+        }
       } else {
-        humidityStatus.textContent = "창문이 맑아요";
+        screen.classList.remove("is-watering");
+        humidityStatus.textContent = screen.classList.contains("is-revealed") ? "식물이 보여요" : "새싹이 기다리고 있어요";
+        setSceneNotice(screen.classList.contains("is-revealed") ? getGrowthNotice(selectedPlant || "새 식물") : "");
       }
+      const isRising = humidity > previousHumidity;
+      if (isRising && !humidityRising) showToast("식물이 성장하고 있어요");
+      humidityRising = isRising;
+      previousHumidity = humidity;
+    }
+
+    updateHumidity(humidityNumber.textContent);
+
+    function stopHumidityDemo() {
+      if (humidityDemoInterval !== null) {
+        window.clearInterval(humidityDemoInterval);
+        humidityDemoInterval = null;
+      }
+    }
+
+    function startHumidityDemo() {
+      stopHumidityDemo();
+      const startingHumidity = Number(humidityNumber.textContent);
+      const peakHumidity = Math.min(100, Math.max(80, startingHumidity + 32));
+      const startedAt = performance.now();
+      const riseDuration = 1200;
+      const holdDuration = 3000;
+      const fallDuration = Math.max(3000, (peakHumidity - 30) * 180);
+
+      humidityDemoInterval = window.setInterval(() => {
+        const elapsed = performance.now() - startedAt;
+        if (elapsed < riseDuration) {
+          updateHumidity(startingHumidity + (peakHumidity - startingHumidity) * (elapsed / riseDuration));
+          return;
+        }
+        if (elapsed < riseDuration + holdDuration) {
+          updateHumidity(peakHumidity);
+          return;
+        }
+
+        const fallProgress = (elapsed - riseDuration - holdDuration) / fallDuration;
+        if (fallProgress < 1) {
+          updateHumidity(peakHumidity - (peakHumidity - 30) * fallProgress);
+          return;
+        }
+        stopHumidityDemo();
+        updateHumidity(30);
+      }, 100);
+    }
+
+    const plantShape = document.querySelector("#plantShape");
+    const plantSprites = [
+      {
+        kind: "ginkgo",
+        names: ["은행나무", "ginkgo"],
+        svg: '<g fill="#75552c"><rect x="15" y="11" width="3" height="17"/><rect x="11" y="16" width="5" height="2"/><rect x="17" y="15" width="5" height="2"/></g><g fill="#b88720"><path d="M16 13L13 10L10 9L8 6L10 4L13 6L14 2L16 6L18 2L19 6L22 4L24 6L22 9L19 10Z"/><path d="M14 16L11 14L8 14L5 12L6 9L9 11L10 8L12 11L15 10Z"/><path d="M18 16L20 12L22 10L24 12L27 9L27 12L24 15L19 17Z"/></g><g fill="#f1ca4d"><rect x="14" y="5" width="2" height="3"/><rect x="17" y="5" width="2" height="3"/><rect x="9" y="6" width="2" height="2"/><rect x="22" y="6" width="2" height="2"/><rect x="7" y="10" width="3" height="2"/><rect x="24" y="11" width="2" height="2"/></g>'
+      },
+      {
+        kind: "maple",
+        names: ["단풍나무", "maple"],
+        svg: '<g fill="#79502e"><rect x="15" y="12" width="3" height="16"/><rect x="11" y="17" width="5" height="2"/><rect x="17" y="16" width="5" height="2"/></g><g fill="#9e342b"><path d="M16 16L13 12L9 14L10 9L5 10L8 6L6 3L12 4L14 1L16 6L19 1L21 4L27 3L24 7L27 10L22 9L23 14L18 12Z"/></g><g fill="#ed7040"><rect x="15" y="7" width="2" height="5"/><rect x="9" y="6" width="5" height="2"/><rect x="18" y="5" width="5" height="2"/><rect x="20" y="10" width="3" height="2"/><rect x="11" y="11" width="3" height="2"/></g>'
+      },
+      {
+        kind: "korean-pine",
+        names: ["잣나무"],
+        svg: '<g fill="#875637"><rect x="14" y="8" width="4" height="20"/></g><g fill="#214b3a"><rect x="13" y="3" width="6" height="3"/><rect x="10" y="6" width="12" height="3"/><rect x="7" y="9" width="18" height="3"/><rect x="5" y="12" width="22" height="4"/><rect x="4" y="16" width="24" height="4"/><rect x="7" y="20" width="18" height="3"/></g><g fill="#4d8060"><rect x="14" y="4" width="4" height="2"/><rect x="11" y="7" width="7" height="2"/><rect x="8" y="10" width="8" height="2"/><rect x="6" y="13" width="8" height="2"/><rect x="17" y="14" width="8" height="2"/><rect x="9" y="21" width="6" height="2"/></g><g fill="#a66c43"><rect x="8" y="16" width="3" height="5"/><rect x="21" y="14" width="3" height="5"/></g><g fill="#e1ae70"><rect x="9" y="17" width="1" height="3"/><rect x="22" y="15" width="1" height="3"/></g>'
+      },
+      {
+        kind: "umbrella-pine",
+        names: ["소나무"],
+        svg: '<g fill="#875637"><rect x="14" y="9" width="4" height="19"/><rect x="11" y="16" width="5" height="3"/><rect x="18" y="14" width="5" height="3"/></g><g fill="#244a37"><rect x="12" y="3" width="8" height="3"/><rect x="9" y="6" width="14" height="3"/><rect x="6" y="9" width="20" height="3"/><rect x="3" y="12" width="26" height="4"/><rect x="5" y="16" width="22" height="3"/><rect x="9" y="19" width="14" height="3"/></g><g fill="#4d8752"><rect x="13" y="4" width="5" height="2"/><rect x="10" y="7" width="6" height="2"/><rect x="18" y="10" width="7" height="2"/><rect x="5" y="13" width="7" height="2"/><rect x="14" y="16" width="8" height="2"/><rect x="10" y="20" width="5" height="2"/></g>'
+      },
+      {
+        kind: "cockscomb",
+        names: ["맨드라미", "celosia", "cockscomb", "cockscomb flower"],
+        svg: '<g fill="#427645"><rect x="15" y="12" width="3" height="15"/><rect x="12" y="19" width="5" height="3"/><rect x="8" y="17" width="6" height="3"/><rect x="18" y="20" width="5" height="3"/><rect x="21" y="18" width="4" height="3"/></g><g fill="#972b47"><rect x="12" y="6" width="10" height="9"/><rect x="8" y="7" width="6" height="6"/><rect x="10" y="4" width="6" height="6"/><rect x="14" y="2" width="6" height="7"/><rect x="18" y="4" width="6" height="6"/><rect x="21" y="7" width="5" height="6"/><rect x="13" y="12" width="9" height="4"/></g><g fill="#e85a70"><rect x="11" y="5" width="3" height="3"/><rect x="15" y="3" width="3" height="3"/><rect x="19" y="5" width="3" height="3"/><rect x="9" y="8" width="3" height="3"/><rect x="22" y="8" width="3" height="3"/><rect x="15" y="10" width="5" height="3"/></g>'
+      },
+      {
+        kind: "tulip",
+        names: ["튤립", "tulip"],
+        svg: '<g fill="#36522f"><rect x="15" y="11" width="3" height="16"/><rect x="12" y="19" width="4" height="2"/><rect x="10" y="17" width="4" height="3"/><rect x="8" y="15" width="4" height="3"/><rect x="6" y="14" width="4" height="2"/><rect x="17" y="21" width="4" height="2"/><rect x="19" y="19" width="4" height="3"/><rect x="21" y="17" width="4" height="3"/><rect x="22" y="16" width="3" height="2"/></g><g fill="#a83c5e"><rect x="13" y="4" width="4" height="5"/><rect x="17" y="3" width="4" height="6"/><rect x="10" y="7" width="4" height="3"/><rect x="20" y="7" width="4" height="3"/><rect x="12" y="8" width="11" height="4"/><rect x="14" y="11" width="7" height="2"/></g><g fill="#f285a1"><rect x="14" y="5" width="2" height="3"/><rect x="18" y="4" width="2" height="4"/><rect x="11" y="8" width="2" height="2"/><rect x="21" y="8" width="2" height="2"/><rect x="14" y="9" width="6" height="2"/></g><g fill="#ffe074"><rect x="16" y="9" width="2" height="2"/></g>'
+      },
+      {
+        kind: "rose",
+        names: ["장미", "rose"],
+        svg: '<g fill="#36522f"><rect x="15" y="10" width="3" height="17"/><rect x="12" y="19" width="4" height="2"/><rect x="10" y="17" width="4" height="3"/><rect x="8" y="16" width="4" height="3"/><rect x="17" y="21" width="4" height="2"/><rect x="19" y="19" width="4" height="3"/></g><g fill="#a52d55"><rect x="12" y="5" width="8" height="2"/><rect x="10" y="7" width="12" height="3"/><rect x="12" y="10" width="8" height="3"/><rect x="14" y="3" width="4" height="3"/><rect x="8" y="8" width="4" height="3"/><rect x="20" y="8" width="4" height="3"/></g><g fill="#ed6a89"><rect x="13" y="6" width="6" height="2"/><rect x="12" y="8" width="8" height="2"/><rect x="14" y="10" width="4" height="2"/></g>'
+      },
+      {
+        kind: "herb",
+        names: ["바질", "민트", "로즈마리", "타임", "허브", "basil", "mint", "rosemary", "thyme", "sage", "oregano"],
+        svg: '<g fill="#36522f"><rect x="15" y="7" width="2" height="20"/><rect x="12" y="10" width="4" height="3"/><rect x="10" y="8" width="4" height="3"/><rect x="17" y="13" width="4" height="3"/><rect x="19" y="11" width="4" height="3"/><rect x="11" y="17" width="5" height="3"/><rect x="8" y="15" width="5" height="3"/><rect x="17" y="20" width="5" height="3"/><rect x="20" y="18" width="5" height="3"/></g><g fill="#8fbf62"><rect x="11" y="9" width="3" height="2"/><rect x="18" y="12" width="3" height="2"/><rect x="9" y="16" width="4" height="2"/><rect x="20" y="19" width="4" height="2"/></g>'
+      },
+      {
+        kind: "daisy",
+        names: ["데이지", "daisy", "marguerite"],
+        svg: '<g fill="#36522f"><rect x="15" y="11" width="2" height="16"/><rect x="12" y="20" width="4" height="2"/><rect x="10" y="18" width="4" height="3"/><rect x="17" y="22" width="4" height="2"/><rect x="19" y="20" width="4" height="3"/></g><g fill="#fff3dc"><rect x="14" y="3" width="4" height="4"/><rect x="9" y="6" width="5" height="4"/><rect x="18" y="6" width="5" height="4"/><rect x="8" y="10" width="6" height="3"/><rect x="18" y="10" width="6" height="3"/><rect x="11" y="13" width="5" height="3"/><rect x="17" y="13" width="5" height="3"/></g><g fill="#ffc83d"><rect x="13" y="7" width="6" height="7"/><rect x="11" y="9" width="10" height="4"/></g>'
+      },
+      {
+        kind: "lily",
+        names: ["백합", "나리", "lily"],
+        svg: '<g fill="#36522f"><rect x="15" y="11" width="2" height="16"/><rect x="12" y="21" width="4" height="2"/><rect x="9" y="19" width="5" height="3"/><rect x="17" y="22" width="4" height="2"/><rect x="20" y="19" width="5" height="3"/></g><g fill="#fff0d9"><rect x="14" y="3" width="4" height="8"/><rect x="10" y="5" width="5" height="6"/><rect x="17" y="5" width="5" height="6"/><rect x="9" y="9" width="6" height="4"/><rect x="17" y="9" width="6" height="4"/><rect x="13" y="10" width="6" height="3"/></g><g fill="#d98f50"><rect x="15" y="9" width="1" height="4"/><rect x="18" y="9" width="1" height="4"/></g>'
+      },
+      {
+        kind: "lavender",
+        names: ["라벤더", "lavender"],
+        svg: '<g fill="#36522f"><rect x="9" y="12" width="2" height="15"/><rect x="15" y="7" width="2" height="20"/><rect x="21" y="13" width="2" height="14"/><rect x="10" y="20" width="5" height="2"/><rect x="17" y="22" width="5" height="2"/></g><g fill="#8262b3"><rect x="8" y="5" width="4" height="3"/><rect x="8" y="9" width="4" height="3"/><rect x="14" y="2" width="4" height="4"/><rect x="14" y="7" width="4" height="4"/><rect x="20" y="6" width="4" height="3"/><rect x="20" y="10" width="4" height="3"/></g><g fill="#c1a0df"><rect x="9" y="6" width="2" height="2"/><rect x="15" y="3" width="2" height="2"/><rect x="21" y="7" width="2" height="2"/></g>'
+      },
+      {
+        kind: "fruit-tree",
+        names: ["사과나무", "레몬나무", "귤나무", "오렌지나무", "벚나무", "감나무", "복숭아나무", "과일나무", "apple tree", "lemon tree", "fruit tree"],
+        svg: '<g fill="#704d31"><rect x="14" y="15" width="5" height="12"/><rect x="10" y="17" width="5" height="3"/><rect x="18" y="13" width="5" height="3"/></g><g fill="#397344"><rect x="12" y="5" width="8" height="5"/><rect x="8" y="8" width="9" height="6"/><rect x="17" y="8" width="8" height="6"/><rect x="11" y="12" width="11" height="5"/></g><g fill="#9acb65"><rect x="13" y="6" width="5" height="3"/><rect x="9" y="9" width="5" height="3"/><rect x="18" y="9" width="5" height="3"/></g><g fill="#e95747"><rect x="10" y="10" width="2" height="2"/><rect x="20" y="12" width="2" height="2"/><rect x="15" y="7" width="2" height="2"/></g>'
+      },
+      {
+        kind: "tree",
+        names: ["나무", "tree"],
+        svg: '<g fill="#704d31"><rect x="14" y="14" width="5" height="13"/><rect x="10" y="17" width="5" height="3"/><rect x="18" y="13" width="5" height="3"/></g><g fill="#397344"><rect x="12" y="4" width="8" height="6"/><rect x="7" y="8" width="10" height="7"/><rect x="17" y="7" width="9" height="8"/><rect x="10" y="13" width="13" height="5"/></g><g fill="#9acb65"><rect x="13" y="5" width="5" height="3"/><rect x="8" y="9" width="5" height="3"/><rect x="19" y="8" width="5" height="3"/><rect x="12" y="14" width="7" height="2"/></g>'
+      },
+      {
+        kind: "pine",
+        names: ["소나무", "전나무", "fir", "pine", "spruce", "christmas tree"],
+        svg: '<g fill="#244a37"><rect x="15" y="5" width="3" height="22"/><rect x="13" y="7" width="7" height="3"/><rect x="11" y="10" width="11" height="3"/><rect x="8" y="13" width="17" height="3"/><rect x="6" y="16" width="21" height="4"/><rect x="4" y="20" width="25" height="4"/><rect x="12" y="24" width="9" height="3"/></g><g fill="#4d8752"><rect x="14" y="8" width="5" height="2"/><rect x="12" y="11" width="8" height="2"/><rect x="9" y="14" width="7" height="2"/><rect x="18" y="17" width="7" height="2"/><rect x="8" y="21" width="8" height="2"/></g>'
+      },
+      {
+        kind: "grass",
+        names: ["벼", "밀", "보리", "잔디", "grass", "wheat", "rice", "barley"],
+        svg: '<g fill="#477a45"><rect x="10" y="13" width="2" height="14"/><rect x="15" y="8" width="2" height="19"/><rect x="21" y="12" width="2" height="15"/><rect x="7" y="17" width="2" height="10"/><rect x="24" y="16" width="2" height="11"/></g><g fill="#d9b752"><rect x="11" y="5" width="2" height="8"/><rect x="14" y="3" width="2" height="7"/><rect x="17" y="2" width="2" height="8"/><rect x="20" y="5" width="2" height="8"/></g><g fill="#a1c96b"><rect x="8" y="15" width="4" height="3"/><rect x="17" y="11" width="5" height="3"/><rect x="21" y="17" width="5" height="3"/></g>'
+      },
+      {
+        kind: "strawberry",
+        names: ["딸기", "strawberry"],
+        svg: '<g fill="#36522f"><rect x="15" y="9" width="3" height="18"/><rect x="11" y="8" width="5" height="4"/><rect x="8" y="6" width="5" height="4"/><rect x="17" y="8" width="5" height="4"/><rect x="21" y="6" width="4" height="4"/><rect x="12" y="15" width="4" height="3"/><rect x="9" y="17" width="5" height="3"/><rect x="18" y="14" width="4" height="3"/><rect x="20" y="17" width="5" height="3"/></g><g fill="#8fbf62"><rect x="9" y="7" width="4" height="2"/><rect x="19" y="9" width="4" height="2"/><rect x="10" y="18" width="4" height="2"/><rect x="20" y="15" width="3" height="2"/></g><g fill="#e94c54"><rect x="11" y="21" width="6" height="5"/><rect x="19" y="21" width="6" height="5"/></g><g fill="#ffe59a"><rect x="13" y="22" width="1" height="1"/><rect x="15" y="24" width="1" height="1"/><rect x="21" y="22" width="1" height="1"/><rect x="23" y="24" width="1" height="1"/></g>'
+      },
+      {
+        kind: "sunflower",
+        names: ["해바라기", "sunflower"],
+        svg: '<g fill="#36522f"><rect x="15" y="12" width="3" height="15"/><rect x="11" y="19" width="5" height="3"/><rect x="8" y="17" width="5" height="3"/><rect x="17" y="21" width="5" height="3"/><rect x="20" y="19" width="4" height="3"/></g><g fill="#ffc83d"><rect x="14" y="2" width="5" height="4"/><rect x="9" y="5" width="5" height="4"/><rect x="19" y="5" width="5" height="4"/><rect x="8" y="9" width="5" height="4"/><rect x="20" y="9" width="5" height="4"/><rect x="11" y="13" width="5" height="3"/><rect x="17" y="13" width="5" height="3"/></g><g fill="#70401f"><rect x="13" y="6" width="8" height="8"/><rect x="11" y="8" width="12" height="4"/></g><g fill="#ef9851"><rect x="15" y="7" width="2" height="2"/><rect x="19" y="10" width="2" height="2"/></g>'
+      },
+      {
+        kind: "cactus",
+        names: ["선인장", "cactus", "cacti"],
+        svg: '<g fill="#36744d"><rect x="12" y="5" width="8" height="22"/><rect x="9" y="9" width="4" height="11"/><rect x="6" y="9" width="5" height="4"/><rect x="6" y="12" width="3" height="7"/><rect x="19" y="13" width="4" height="9"/><rect x="21" y="13" width="5" height="4"/><rect x="23" y="16" width="3" height="7"/></g><g fill="#a7d47b"><rect x="14" y="7" width="1" height="18"/><rect x="17" y="7" width="1" height="18"/><rect x="9" y="10" width="1" height="2"/><rect x="22" y="14" width="1" height="2"/></g><g fill="#f3edc8"><rect x="11" y="9" width="1" height="1"/><rect x="19" y="9" width="1" height="1"/><rect x="11" y="16" width="1" height="1"/><rect x="19" y="20" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/></g>'
+      },
+      {
+        kind: "monstera",
+        names: ["몬스테라", "monstera"],
+        svg: '<g fill="#315c38"><rect x="15" y="11" width="3" height="16"/><rect x="6" y="6" width="8" height="5"/><rect x="4" y="9" width="8" height="7"/><rect x="8" y="14" width="7" height="4"/><rect x="18" y="4" width="8" height="6"/><rect x="20" y="9" width="8" height="7"/><rect x="17" y="14" width="8" height="4"/><rect x="9" y="5" width="4" height="3"/><rect x="22" y="3" width="3" height="3"/></g><g fill="#87b957"><rect x="7" y="7" width="5" height="3"/><rect x="5" y="10" width="4" height="4"/><rect x="10" y="15" width="4" height="2"/><rect x="19" y="5" width="5" height="3"/><rect x="22" y="10" width="4" height="4"/><rect x="18" y="15" width="4" height="2"/></g>'
+      },
+      {
+        kind: "fern",
+        names: ["고사리", "양치", "fern"],
+        svg: '<g fill="#36522f"><rect x="15" y="4" width="2" height="23"/><rect x="13" y="7" width="3" height="2"/><rect x="11" y="10" width="5" height="2"/><rect x="9" y="13" width="7" height="2"/><rect x="7" y="16" width="9" height="2"/><rect x="6" y="19" width="10" height="2"/><rect x="17" y="7" width="3" height="2"/><rect x="17" y="10" width="5" height="2"/><rect x="17" y="13" width="7" height="2"/><rect x="17" y="16" width="9" height="2"/><rect x="17" y="19" width="10" height="2"/></g><g fill="#8fbf62"><rect x="13" y="8" width="3" height="2"/><rect x="10" y="11" width="5" height="2"/><rect x="8" y="14" width="6" height="2"/><rect x="7" y="17" width="6" height="2"/><rect x="17" y="8" width="3" height="2"/><rect x="18" y="11" width="5" height="2"/><rect x="19" y="14" width="6" height="2"/><rect x="20" y="17" width="6" height="2"/></g>'
+      },
+      {
+        kind: "ivy",
+        names: ["아이비", "스킨답서스", "포토스", "ivy", "pothos"],
+        svg: '<g fill="#36522f"><rect x="15" y="5" width="2" height="22"/><rect x="13" y="9" width="3" height="2"/><rect x="17" y="14" width="3" height="2"/><rect x="13" y="19" width="3" height="2"/><rect x="17" y="23" width="3" height="2"/><rect x="10" y="8" width="5" height="5"/><rect x="18" y="12" width="6" height="5"/><rect x="8" y="18" width="7" height="5"/><rect x="19" y="21" width="6" height="5"/></g><g fill="#91bd63"><rect x="11" y="9" width="3" height="3"/><rect x="19" y="13" width="4" height="3"/><rect x="9" y="19" width="5" height="3"/><rect x="20" y="22" width="4" height="3"/></g>'
+      },
+      {
+        kind: "bamboo",
+        names: ["대나무", "bamboo"],
+        svg: '<g fill="#36522f"><rect x="10" y="6" width="3" height="21"/><rect x="18" y="3" width="3" height="24"/><rect x="13" y="8" width="5" height="2"/><rect x="13" y="17" width="5" height="2"/><rect x="13" y="24" width="5" height="2"/><rect x="8" y="8" width="6" height="2"/><rect x="16" y="6" width="7" height="2"/><rect x="20" y="8" width="6" height="2"/></g><g fill="#8fbf62"><rect x="5" y="5" width="5" height="2"/><rect x="4" y="3" width="5" height="2"/><rect x="22" y="4" width="5" height="2"/><rect x="24" y="2" width="4" height="2"/><rect x="21" y="10" width="6" height="2"/></g>'
+      },
+      {
+        kind: "orchid",
+        names: ["난초", "호접란", "orchid"],
+        svg: '<g fill="#36522f"><rect x="16" y="11" width="2" height="16"/><rect x="14" y="20" width="3" height="3"/><rect x="11" y="19" width="5" height="4"/><rect x="18" y="22" width="3" height="3"/><rect x="19" y="20" width="5" height="4"/></g><g fill="#b85d9b"><rect x="13" y="5" width="6" height="6"/><rect x="9" y="7" width="5" height="4"/><rect x="18" y="7" width="5" height="4"/><rect x="12" y="3" width="4" height="4"/><rect x="17" y="3" width="4" height="4"/><rect x="20" y="16" width="5" height="4"/><rect x="17" y="15" width="5" height="4"/><rect x="22" y="14" width="4" height="4"/></g><g fill="#f0a8d0"><rect x="14" y="6" width="3" height="3"/><rect x="10" y="8" width="3" height="2"/><rect x="19" y="8" width="3" height="2"/><rect x="21" y="17" width="3" height="2"/></g>'
+      },
+      {
+        kind: "succulent",
+        names: ["다육", "알로에", "선인장꽃", "succulent", "aloe"],
+        svg: '<g fill="#365c49"><rect x="15" y="11" width="3" height="16"/><rect x="13" y="8" width="6" height="8"/><rect x="10" y="11" width="6" height="6"/><rect x="8" y="15" width="8" height="5"/><rect x="18" y="11" width="6" height="6"/><rect x="17" y="15" width="8" height="5"/><rect x="11" y="18" width="10" height="5"/></g><g fill="#a6c783"><rect x="14" y="9" width="3" height="5"/><rect x="10" y="13" width="4" height="3"/><rect x="19" y="13" width="4" height="3"/><rect x="10" y="17" width="4" height="2"/><rect x="19" y="17" width="4" height="2"/></g>'
+      }
+    ];
+    const defaultPlantSprite = '<g fill="#36522f"><rect x="13" y="3" width="7" height="2"/><rect x="11" y="5" width="9" height="3"/><rect x="8" y="8" width="9" height="4"/><rect x="6" y="10" width="4" height="5"/><rect x="17" y="8" width="8" height="4"/><rect x="22" y="10" width="4" height="5"/><rect x="11" y="12" width="10" height="3"/><rect x="14" y="14" width="4" height="13"/></g><g fill="#8fbf62"><rect x="13" y="2" width="7" height="3"/><rect x="11" y="5" width="8" height="3"/><rect x="9" y="8" width="7" height="3"/><rect x="7" y="10" width="3" height="4"/><rect x="18" y="8" width="6" height="3"/><rect x="23" y="10" width="2" height="4"/><rect x="12" y="12" width="8" height="2"/></g>';
+
+    function setPlantAppearance(plant) {
+      const normalizedName = plant.toLocaleLowerCase();
+      const englishWords = normalizedName.match(/[a-z]+/g) || [];
+      const species = plantSprites.find((sprite) => sprite.names.some((name) => {
+        if (/^[a-z ]+$/i.test(name)) {
+          return name.toLowerCase().split(/\s+/).every((word) =>
+            englishWords.includes(word) || englishWords.includes(`${word}s`)
+          );
+        }
+        return normalizedName.includes(name);
+      }));
+      const kind = species?.kind || "leafy";
+      if (plantShape.dataset.kind === kind) return;
+      plantShape.dataset.kind = kind;
+      plantShape.innerHTML = species?.svg || defaultPlantSprite;
     }
 
     document.querySelector("#nameForm").addEventListener("submit", (event) => {
       event.preventDefault();
-      const name = nameInput.value.trim();
-      if (!name) {
+      selectedPlant = nameInput.value.trim();
+      if (!selectedPlant) {
         nameInput.focus();
         return;
       }
-      nameTag.textContent = name;
-      showToast(`${name}'s window is ready`);
+      const grown = pixelPerson.classList.contains("is-grown");
+      nameTag.textContent = grown ? selectedPlant : "새싹";
+      if (grown) {
+        setPlantAppearance(selectedPlant);
+        character.setAttribute("aria-label", `Move the ${selectedPlant} character`);
+        pixelPerson.querySelector("svg").setAttribute("aria-label", `${selectedPlant} pixel plant character`);
+        if (screen.classList.contains("is-revealed")) setSceneNotice(getGrowthNotice(selectedPlant));
+      }
+      showToast(`${selectedPlant} 준비 완료`);
     });
 
-    humiditySlider.addEventListener("input", (event) => updateHumidity(event.target.value));
-    function renderHandwriting(message) {
-      const characters = Array.from(message);
-      let stablePrefix = 0;
-      while (
-        stablePrefix < characters.length &&
-        stablePrefix < glassText.children.length &&
-        glassText.children[stablePrefix].textContent === characters[stablePrefix]
-      ) {
-        stablePrefix += 1;
-      }
+    function placeCharacterAt(x, y, bounds) {
+      const characterBounds = character.getBoundingClientRect();
+      const centerX = Math.min(bounds.width - characterBounds.width / 2, Math.max(characterBounds.width / 2, x));
+      const centerY = Math.min(bounds.height - characterBounds.height / 2, Math.max(characterBounds.height / 2, y));
+      character.style.setProperty("--character-x", `${(centerX / bounds.width) * 100}%`);
+      character.style.setProperty("--character-y", `${(centerY / bounds.height) * 100}%`);
+      character.classList.add("is-positioned");
+    }
 
-      while (glassText.children.length > stablePrefix) {
-        glassText.lastElementChild.remove();
+    function getCharacterCenter(bounds) {
+      const characterBounds = character.getBoundingClientRect();
+      return {
+        x: characterBounds.left + characterBounds.width / 2 - bounds.left,
+        y: characterBounds.top + characterBounds.height / 2 - bounds.top
+      };
+    }
+
+    function setCharacterSelected(selected) {
+      characterSelected = selected;
+      character.classList.toggle("is-selected", selected);
+      character.setAttribute("aria-pressed", String(selected));
+    }
+
+    character.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+      const bounds = screen.getBoundingClientRect();
+      const center = getCharacterCenter(bounds);
+      dragOffsetX = event.clientX - bounds.left - center.x;
+      dragOffsetY = event.clientY - bounds.top - center.y;
+      dragStartX = event.clientX;
+      dragStartY = event.clientY;
+      dragMoved = false;
+      activePointerId = event.pointerId;
+      character.classList.add("is-moving");
+      screen.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+
+    screen.addEventListener("pointerdown", (event) => {
+      if (!characterSelected || event.target.closest("#character")) return;
+      const bounds = screen.getBoundingClientRect();
+      placeCharacterAt(event.clientX - bounds.left, event.clientY - bounds.top, bounds);
+      setCharacterSelected(false);
+    });
+
+    screen.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== activePointerId) return;
+      const bounds = screen.getBoundingClientRect();
+      if (!dragMoved && Math.hypot(event.clientX - dragStartX, event.clientY - dragStartY) > 4) {
+        dragMoved = true;
+        setCharacterSelected(false);
       }
-      for (let index = stablePrefix; index < characters.length; index += 1) {
-        const glyph = document.createElement("span");
-        glyph.className = "written-char";
-        glyph.textContent = characters[index];
-        glyph.style.setProperty("--stroke-delay", `${(index - stablePrefix) * 0.055}s`);
-        glassText.append(glyph);
+      placeCharacterAt(
+        event.clientX - bounds.left - dragOffsetX,
+        event.clientY - bounds.top - dragOffsetY,
+        bounds
+      );
+    });
+
+    function finishCharacterDrag(event) {
+      if (event.pointerId !== activePointerId) return;
+      activePointerId = null;
+      character.classList.remove("is-moving");
+      setCharacterSelected(dragMoved ? false : !characterSelected);
+      if (screen.hasPointerCapture(event.pointerId)) screen.releasePointerCapture(event.pointerId);
+    }
+
+    screen.addEventListener("pointerup", finishCharacterDrag);
+    screen.addEventListener("pointercancel", finishCharacterDrag);
+
+    character.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        setCharacterSelected(!characterSelected);
+        return;
+      }
+      const step = event.shiftKey ? 24 : 12;
+      const movement = {
+        ArrowLeft: [-step, 0],
+        ArrowRight: [step, 0],
+        ArrowUp: [0, -step],
+        ArrowDown: [0, step]
+      }[event.key];
+      if (!movement) return;
+      event.preventDefault();
+      const bounds = screen.getBoundingClientRect();
+      const center = getCharacterCenter(bounds);
+      placeCharacterAt(center.x + movement[0], center.y + movement[1], bounds);
+    });
+
+    document.querySelector("#refreshButton").addEventListener("click", () => window.location.reload());
+
+    document.querySelector("#blowButton").addEventListener("click", startHumidityDemo);
+
+    aboutToggle.addEventListener("click", () => {
+      const showAbout = aboutView.hidden;
+      gardenSections.forEach((section) => { section.hidden = showAbout; });
+      aboutView.hidden = !showAbout;
+      aboutToggle.textContent = showAbout ? "Garden" : "About";
+      aboutToggle.setAttribute("aria-expanded", String(showAbout));
+      aboutToggle.setAttribute("aria-label", showAbout ? "Return to garden" : "Open design system");
+      if (showAbout) aboutTitle.focus();
+    });
+
+    async function loadPlantCatalog() {
+      if (plantCatalogLoaded) return;
+      plantCatalogStatus.textContent = "";
+      plantCatalogGrid.setAttribute("aria-busy", "true");
+      try {
+        const response = await fetch("plant-catalog.json");
+        if (!response.ok) throw new Error(`Catalog request failed (${response.status}).`);
+        const plants = await response.json();
+        if (!Array.isArray(plants) || plants.length === 0 || plants.some((plant) =>
+          typeof plant?.name !== "string" ||
+          typeof plant.image !== "string" ||
+          !plant.image.startsWith("plant_images/")
+        )) {
+          throw new TypeError("The plant catalog data is invalid.");
+        }
+
+        const cards = document.createDocumentFragment();
+        plants.forEach((plant) => {
+          const card = document.createElement("article");
+          card.className = "catalog-card";
+          const image = document.createElement("img");
+          image.src = plant.image;
+          image.alt = plant.name;
+          image.loading = "lazy";
+          image.decoding = "async";
+          const name = document.createElement("h3");
+          name.textContent = plant.name;
+          card.append(image, name);
+          cards.append(card);
+        });
+        plantCatalogGrid.replaceChildren(cards);
+        plantCatalogLoaded = true;
+      } catch (error) {
+        console.error("Could not load the plant catalog.", error);
+        plantCatalogStatus.textContent = "식물도감을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.";
+      } finally {
+        plantCatalogGrid.setAttribute("aria-busy", "false");
       }
     }
 
-    messageInput.addEventListener("input", () => {
-      const message = messageInput.value.trim();
-      renderHandwriting(message);
-      giftText.textContent = message || "You did great today.";
-      if (screen.classList.contains("is-foggy")) {
-        writeStatus.textContent = message ? "창문에 글씨가 적혔어요" : "메시지를 입력해보세요";
-        writeStatus.classList.toggle("ready", Boolean(message));
+    catalogToggle.addEventListener("click", async () => {
+      if (!aboutView.hidden) {
+        gardenSections.forEach((section) => { section.hidden = false; });
+        aboutView.hidden = true;
+        aboutToggle.textContent = "About";
+        aboutToggle.setAttribute("aria-expanded", "false");
+        aboutToggle.setAttribute("aria-label", "Open design system");
+      }
+      plantCatalogDialog.showModal();
+      catalogToggle.setAttribute("aria-expanded", "true");
+      await loadPlantCatalog();
+    });
+    plantCatalogClose.addEventListener("click", () => plantCatalogDialog.close());
+    plantCatalogDialog.addEventListener("close", () => catalogToggle.setAttribute("aria-expanded", "false"));
+    plantCatalogDialog.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        plantCatalogDialog.close();
       }
     });
+    plantCatalogDialog.addEventListener("click", (event) => {
+      if (event.target === plantCatalogDialog) plantCatalogDialog.close();
+    });
 
-    document.querySelector("#blowButton").addEventListener("click", () => {
-      const next = Math.min(90, Number(humiditySlider.value) + 32);
-      updateHumidity(next);
-      if (next === 90) showToast("습도가 충분히 높아요. 메시지를 적어보세요!");
+    function selectAboutTab(selectedTab) {
+      const selectedPanelId = selectedTab.getAttribute("aria-controls");
+      aboutTabs.forEach((tab) => {
+        const selected = tab === selectedTab;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+      aboutPanels.forEach((panel) => { panel.hidden = panel.id !== selectedPanelId; });
+    }
+
+    aboutTabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => selectAboutTab(tab));
+      tab.addEventListener("keydown", (event) => {
+        const nextIndex = {
+          ArrowRight: (index + 1) % aboutTabs.length,
+          ArrowLeft: (index + aboutTabs.length - 1) % aboutTabs.length,
+          Home: 0,
+          End: aboutTabs.length - 1
+        }[event.key];
+        if (nextIndex === undefined) return;
+        event.preventDefault();
+        const nextTab = aboutTabs[nextIndex];
+        selectAboutTab(nextTab);
+        nextTab.focus();
+      });
     });
 
     function showToast(message) {
@@ -1305,6 +2422,21 @@
       toast.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function setSceneNotice(message) {
+      sceneNotice.textContent = message;
+      sceneNotice.classList.toggle("is-visible", Boolean(message));
+    }
+
+    function getGrowthNotice(plant) {
+      const finalCharacter = [...plant.trim().replace(/[\p{P}\p{S}\p{M}\s]+$/u, "")].at(-1);
+      const codePoint = finalCharacter?.codePointAt(0);
+      const jongseong = codePoint >= 0xac00 && codePoint <= 0xd7a3
+        ? (codePoint - 0xac00) % 28
+        : 0;
+      const particle = jongseong === 0 || jongseong === 8 ? "로" : "으로";
+      return `${plant}${particle} 자라났어요 !`;
     }
   </script>
 </body>
