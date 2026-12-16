@@ -2426,6 +2426,7 @@
     </section>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 
   <script>
     const screen = document.querySelector("#screen");
@@ -2642,7 +2643,7 @@
       if (!("serial" in navigator)) {
         const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent);
         setSerialStatus(isMobile
-          ? "휴대폰에서는 센서를 연결할 수 없어요. 컴퓨터의 Chrome에서 열어 주세요."
+          ? (remoteHumidityLive ? "휴대폰에서는 실시간 센서 값을 자동으로 받아요." : "휴대폰에서는 센서를 연결할 수 없어요. 컴퓨터의 Chrome에서 열어 주세요.")
           : "이 브라우저에서는 센서를 연결할 수 없어요. Chrome이나 Edge에서 열어 주세요.");
         return;
       }
@@ -3102,6 +3103,52 @@
       const particle = jongseong === 0 || jongseong === 8 ? "로" : "으로";
       return `${plant}${particle} 자라났어요 !`;
     }
+
+    // ── Supabase 실시간 습도 ──────────────────────────────
+    // 센서가 연결된 컴퓨터에서 upload.py가 readings 테이블에 습도를 저장하면,
+    // 휴대폰 등 다른 기기는 여기서 그 값을 실시간으로 받아 화면에 반영해요.
+    // anon 키는 공개용 키라 페이지에 넣어도 돼요 (권한은 Supabase RLS로 제한).
+    const SUPABASE_URL = "https://lachjrvswmmmhrxkrvyf.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxhY2hqcnZzd21tbWhyeGtydnlmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDI0NDMsImV4cCI6MjExMzAxODQ0M30.PqpbZY2jDgLqaKIPpI7UVof__BQ6TIgffGWkJlxGEO4";
+    const REMOTE_STALE_MS = 2 * 60 * 1000;
+    let remoteHumidityLive = false;
+
+    function applyRemoteHumidity(row) {
+      const value = Number(row?.value);
+      if (!Number.isFinite(value) || value < 0 || value > 100) return;
+      if (serialPort) return; // 이 기기에 아두이노가 직접 연결돼 있으면 시리얼 값을 우선 사용
+      updateHumidity(value);
+      const age = row.created_at ? Date.now() - new Date(row.created_at).getTime() : 0;
+      const label = age > REMOTE_STALE_MS
+        ? `실시간 연결됨 · 마지막 측정 ${Math.round(age / 60000)}분 전 · 습도 ${value.toFixed(1)}%`
+        : `실시간 연결됨 · 습도 ${value.toFixed(1)}%`;
+      setSerialStatus(label, age <= REMOTE_STALE_MS);
+    }
+
+    async function startRemoteHumidity() {
+      if (!window.supabase?.createClient) return;
+      const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      try {
+        const { data, error } = await client
+          .from("readings")
+          .select("value, created_at")
+          .not("value", "is", null)
+          .order("created_at", { ascending: false })
+          .limit(1);
+        if (error) throw error;
+        if (data?.length) applyRemoteHumidity(data[0]);
+      } catch (error) {
+        console.warn("Supabase 최신 습도 불러오기 실패", error);
+      }
+      client
+        .channel("readings-live")
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "readings" }, (payload) => applyRemoteHumidity(payload.new))
+        .subscribe((status) => {
+          remoteHumidityLive = status === "SUBSCRIBED";
+        });
+    }
+
+    startRemoteHumidity();
   </script>
 </body>
 </html>
