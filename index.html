@@ -118,17 +118,17 @@
     input[type="text"],textarea { width:100%;border:1px solid #e2d9cc;border-radius:7px;background:#fffefa;color:#47433c;outline:none; }
     input[type="text"] { min-width:0;height:36px;padding:0 10px;font-size:12px; }
     input:focus,textarea:focus { border-color:#d39782;box-shadow:0 0 0 3px rgba(218,146,122,.13); }
-    .small-button,.blow-button { flex:none;border:0;border-radius:7px;background:#e9866e;color:white;cursor:pointer;transition:transform .15s,background .2s; }
-    .small-button { padding:0 12px;font-size:11px; }.small-button:hover,.blow-button:hover { background:#d8755e;transform:translateY(-1px); }
+    .small-button { flex:none;border:0;border-radius:7px;background:#e9866e;color:white;cursor:pointer;transition:transform .15s,background .2s;padding:0 12px;font-size:11px; }
+    .small-button:hover { background:#d8755e;transform:translateY(-1px); }
     .helper { margin:8px 0 0;color:#9a9489;font-size:10px; }
     .humidity-read { display:flex;align-items:baseline;gap:7px;margin:0 0 9px; }
     .humidity-number { font:400 27px var(--mono);letter-spacing:-.06em; }.humidity-unit { color:#999186;font:11px var(--mono); }
     .humidity-status { margin-left:auto;color:#8f897f;font-size:10px; }
     input[type="range"] { display:block;width:100%;height:4px;accent-color:#e4876d;cursor:pointer; }
     .range-labels { display:flex;justify-content:space-between;margin-top:6px;color:#aaa397;font:9px var(--mono); }
-    .blow-button { padding:7px 10px;background:#e9a085;font-size:10px; }
     textarea { height:36px;min-height:36px;resize:vertical;padding:8px 10px;font-size:11px;line-height:1.4; }
     .write-status { display:flex;align-items:center;gap:5px;margin:8px 0 0;color:#999287;font-size:10px; }
+    .write-status[hidden] { display:none; }
     .write-status:before { content:"";width:5px;height:5px;border-radius:50%;background:#c9c1b6; }
     .write-status.ready:before { background:#e4876d;box-shadow:0 0 0 3px rgba(228,135,109,.13); }
     .footer { display:flex;justify-content:space-between;gap:16px;margin-top:14px;color:#969084;font-size:10px; }
@@ -342,14 +342,14 @@
     }
     input:focus,textarea:focus { border-color:#ddd;box-shadow:2px 2px 0 #777; }
     input::placeholder,textarea::placeholder { color:#777; }
-    .small-button,.blow-button {
+    .small-button {
       border:1px solid #fff;
       border-radius:0;
       background:#eee;
       color:#080808;
       font-family:var(--mono);
     }
-    .small-button:hover,.blow-button:hover { background:#cfcfcf; }
+    .small-button:hover { background:#cfcfcf; }
     .humidity-number { color:#fff; }
     input[type="range"] { accent-color:#fff; }
     .write-status:before { background:#666; }
@@ -1059,7 +1059,7 @@
     }
     input:focus,textarea:focus { border-color: var(--ui-lime); box-shadow: 0 0 0 2px rgba(170,255,120,.2); }
     input::placeholder,textarea::placeholder { color: #777b77; }
-    .small-button,.blow-button {
+    .small-button {
       border: 1px solid var(--ui-lime);
       border-radius: 0;
       background: var(--ui-lime);
@@ -1067,7 +1067,7 @@
       font-family: var(--mono);
       box-shadow: 2px 2px 0 #000;
     }
-    .small-button:hover,.blow-button:hover { background: #d2ffb6; }
+    .small-button:hover { background: #d2ffb6; }
     .humidity-number { color: var(--ui-lime); }
     input[type="range"] { accent-color: var(--ui-lime); }
     .write-status:before { background: #646964; }
@@ -1235,9 +1235,11 @@
     .scene-notice {
       position: absolute;
       z-index: 9;
-      top: clamp(175px,30vh,320px);
+      top: auto;
+      bottom: calc(100% + 10px);
       left: 50%;
-      max-width: calc(100% - 32px);
+      width: max-content;
+      max-width: min(72vw,320px);
       padding: 10px 14px;
       border: 1px solid var(--ui-lime);
       background-color: #101210;
@@ -1249,7 +1251,7 @@
       box-shadow: 3px 3px 0 #000;
       opacity: 0;
       visibility: hidden;
-      transform: translate(-50%,-6px);
+      transform: translate(-50%,6px);
       pointer-events: none;
       transition: opacity .2s ease, transform .2s ease, visibility .2s;
     }
@@ -1264,7 +1266,7 @@
     .character-area .note-three { top: -4%; left: 28%; font-size: 20px; animation: note-dance .75s steps(4,end) .1s infinite alternate-reverse; }
     .character-area .note-four { top: 51%; right: -20%; font-size: 22px; animation: note-dance .9s steps(4,end) .25s infinite alternate; }
     @media (max-width: 620px) {
-      .scene-notice { top: clamp(155px,28vh,245px); padding: 8px 10px; font-size: 9px; }
+      .scene-notice { bottom: calc(100% + 8px); padding: 8px 10px; font-size: 9px; }
     }
     .desk-caption {
       position: fixed;
@@ -1327,7 +1329,7 @@
     }
     .humidity-graph-track i {
       display: block;
-      width: 45%;
+      width: 0;
       height: 100%;
       background: linear-gradient(90deg, #43ad6a, var(--ui-lime));
       box-shadow: 0 0 5px rgba(170,255,120,.35);
@@ -1436,7 +1438,7 @@
     @media (max-width: 760px) {
       .about-button { top: calc(12px + env(safe-area-inset-top)); left: calc(14px + env(safe-area-inset-left)); }
       .catalog-button { top: calc(12px + env(safe-area-inset-top)); left: calc(113px + env(safe-area-inset-left)); }
-      .about-button,.catalog-button,.small-button,.refresh-button,.blow-button { min-height: 44px; }
+      .about-button,.catalog-button,.small-button,.refresh-button { min-height: 44px; }
       input[type="text"] { height: 44px; }
     }
     .plant-catalog-dialog {
@@ -1557,7 +1559,7 @@
     .design-preview-heading,.design-preview-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #c5cabb; font: 10px var(--body); }
     .design-preview-heading strong { color: var(--ui-lime); font: 500 18px "Galmuri11",monospace; }
     .design-preview-track { height: 9px; border: 1px solid #454c40; background: #171a15; }
-    .design-preview-track i { display: block; width: 45%; height: 100%; background: linear-gradient(90deg,#43ad6a,var(--ui-lime)); }
+    .design-preview-track i { display: block; width: 0; height: 100%; background: linear-gradient(90deg,#43ad6a,var(--ui-lime)); }
     .design-preview-status { justify-content: flex-start; color: #a0a69a; }
     .design-preview-status span:first-child { font-size: 21px; }
     .design-flow { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
@@ -1706,7 +1708,7 @@
             <div class="humidity-hud">
               <span>RH</span>
               <div class="humidity-meter"><i id="humidityMeterFill"></i></div>
-              <b><span id="hudHumidity">45</span>%</b>
+              <b><span id="hudHumidity">--</span>%</b>
             </div>
           </div>
           <div class="scene-meta" aria-hidden="true">
@@ -1718,6 +1720,7 @@
           <div class="ground-platform" aria-hidden="true"></div>
           <div class="character-area" id="character" role="button" tabindex="0" aria-label="Move the pixel sprout" aria-pressed="false" aria-keyshortcuts="Enter Space ArrowUp ArrowDown ArrowLeft ArrowRight">
             <div class="name-tag" id="nameTag">새싹</div>
+            <div class="scene-notice" id="sceneNotice" role="status" aria-live="polite" aria-atomic="true"></div>
             <div class="pixel-person" id="pixelPerson">
               <svg viewBox="0 0 32 40" role="img" aria-label="Pixel sprout character">
                 <g shape-rendering="crispEdges">
@@ -1772,7 +1775,6 @@
           <div class="watering-spray" aria-hidden="true">
             <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
           </div>
-          <div class="scene-notice" id="sceneNotice" role="status" aria-live="polite" aria-atomic="true"></div>
         </div>
       </div>
     </section>
@@ -1790,15 +1792,14 @@
         <div class="card-label">
           <b>습도 감지</b>
           <div class="humidity-actions">
-            <button class="refresh-button" id="serialConnectButton" type="button">Arduino 연결</button>
-            <button class="refresh-button" id="refreshButton" type="button">새로고침</button>
-            <button class="blow-button" id="blowButton" type="button">후— 물 뿌리기</button>
+            <button class="refresh-button" id="serialConnectButton" type="button">물주기</button>
+            <button class="refresh-button" id="refreshButton" type="button">다른 식물 키울래요</button>
           </div>
         </div>
-        <p class="write-status" id="serialStatus" role="status" aria-live="polite">Arduino 연결 전 · 데모 모드</p>
-        <div class="humidity-read"><span class="humidity-number" id="humidityNumber">45</span><span class="humidity-unit">% RH</span><span class="humidity-status" id="humidityStatus">새싹이 기다리고 있어요</span></div>
-        <div class="humidity-graph" id="humidityGraph" role="img" aria-label="현재 습도 45% RH">
-          <div class="humidity-graph-heading"><span>HUMIDITY LEVEL</span><strong id="humidityGraphValue">45%</strong></div>
+        <p class="write-status" id="serialStatus" role="status" aria-live="polite" hidden></p>
+        <div class="humidity-read"><span class="humidity-number" id="humidityNumber">--</span><span class="humidity-unit">% RH</span><span class="humidity-status" id="humidityStatus">목이 말라요 !</span></div>
+        <div class="humidity-graph" id="humidityGraph" role="img" aria-label="습도 센서 연결 대기 중">
+          <div class="humidity-graph-heading"><span>HUMIDITY LEVEL</span><strong id="humidityGraphValue">--%</strong></div>
           <div class="humidity-graph-track"><i id="humidityGraphFill"></i></div>
           <div class="humidity-graph-axis"><span>0%</span><span>100%</span></div>
         </div>
@@ -1884,9 +1885,9 @@
             <section class="design-card" aria-labelledby="designLanguageTitle">
               <h3 id="designLanguageTitle"><span>03</span> 정원 화면</h3>
               <div class="design-preview" aria-hidden="true">
-                <div class="design-preview-heading"><span>습도 감지</span><strong>45%</strong></div>
+                <div class="design-preview-heading"><span>습도 감지</span><strong>--%</strong></div>
                 <div class="design-preview-track"><i></i></div>
-                <div class="design-preview-status"><span>🌱</span><span>새싹이 기다리고 있어요</span></div>
+                <div class="design-preview-status"><span>🌱</span><span>목이 말라요 !</span></div>
               </div>
               <div class="design-tags"><span>픽셀 그래픽</span><span>8px 격자</span><span>라임 테두리</span><span>습도 그래프</span></div>
             </section>
@@ -1918,7 +1919,6 @@
     const hudHumidity = document.querySelector("#hudHumidity");
     const serialConnectButton = document.querySelector("#serialConnectButton");
     const serialStatus = document.querySelector("#serialStatus");
-    const blowButton = document.querySelector("#blowButton");
     const nameInput = document.querySelector("#nameInput");
     const nameTag = document.querySelector("#nameTag");
     const pixelPerson = document.querySelector("#pixelPerson");
@@ -1954,12 +1954,13 @@
       guidePrevious.disabled = guideStepIndex === 0;
       guideNext.textContent = guideStepIndex === guideSteps.length - 1 ? "정원으로" : "다음";
     }
+    const WATERING_RISE_THRESHOLD = 10;
+    const GROWTH_HUMIDITY_THRESHOLD = 70;
     let watered = false;
     let selectedPlant = "";
     let toastTimer;
-    let previousHumidity = Number(humidityNumber.textContent);
-    let humidityRising = false;
-    let humidityDemoInterval = null;
+    let humidityBaseline = NaN;
+    let humidityPeak = NaN;
     let serialPort = null;
     let serialReader = null;
     let serialReadTask = null;
@@ -1974,6 +1975,7 @@
 
     function updateHumidity(value) {
       const humidity = Number(value);
+      if (!Number.isFinite(humidity)) return;
       const humidityLabel = Number.isInteger(humidity) ? String(humidity) : humidity.toFixed(1);
       const normalizedHumidity = Math.min(100, Math.max(0, humidity));
       humidityNumber.textContent = humidityLabel;
@@ -1986,91 +1988,70 @@
       humidityGraphValue.textContent = `${humidityLabel}%`;
       humidityGraphFill.style.width = `${normalizedHumidity}%`;
       humidityGraph.setAttribute("aria-label", `현재 습도 ${humidityLabel}% RH`);
-      if (humidity >= 70) {
+      if (!Number.isFinite(humidityBaseline)) humidityBaseline = humidity;
+
+      if (!watered && humidity < humidityBaseline) {
+        humidityBaseline = humidity;
+      }
+
+      if (!watered && humidity - humidityBaseline >= WATERING_RISE_THRESHOLD - 0.001) {
         watered = true;
+        humidityPeak = humidity;
         screen.classList.add("is-watering");
-        screen.classList.remove("is-growing");
-        screen.classList.remove("is-revealed");
+        screen.classList.remove("is-growing", "is-revealed");
         pixelPerson.classList.add("watering");
         pixelPerson.classList.remove("is-grown", "smile");
         nameTag.textContent = "새싹";
         character.setAttribute("aria-label", "Move the pixel sprout");
         character.classList.remove("excited");
-        humidityStatus.textContent = "새싹에 물을 주고 있어요";
-        setSceneNotice("새싹에 물을 주고 있어요");
+        humidityStatus.textContent = "물을 마시고 있어요";
+        setSceneNotice("새싹에게 물을 주고 있어요");
       } else if (watered) {
-        screen.classList.remove("is-watering");
-        screen.classList.add("is-growing");
-        pixelPerson.classList.remove("watering");
-        pixelPerson.classList.add("is-grown", "smile");
-        const plant = selectedPlant || "새 식물";
-        setPlantAppearance(plant);
-        nameTag.textContent = plant;
-        character.setAttribute("aria-label", `Move the ${plant} character`);
-        pixelPerson.querySelector("svg").setAttribute("aria-label", `${plant} pixel plant character`);
-        if (humidity <= 56) {
-          screen.classList.add("is-revealed");
-          humidityStatus.textContent = "식물이 자라났어요";
+        if (humidity > humidityPeak) {
+          humidityPeak = humidity;
+        }
+
+        const humidityIsFalling = humidity < humidityPeak;
+        if (humidityPeak >= GROWTH_HUMIDITY_THRESHOLD - 0.001 &&
+            humidity <= GROWTH_HUMIDITY_THRESHOLD + 0.001 &&
+            humidityIsFalling) {
+          watered = false;
+          humidityBaseline = humidity;
+          screen.classList.remove("is-watering");
+          screen.classList.add("is-growing", "is-revealed");
+          pixelPerson.classList.remove("watering");
+          pixelPerson.classList.add("is-grown", "smile");
+          const plant = selectedPlant || "새 식물";
+          setPlantAppearance(plant);
+          nameTag.textContent = plant;
+          character.setAttribute("aria-label", `Move the ${plant} character`);
+          pixelPerson.querySelector("svg").setAttribute("aria-label", `${plant} pixel plant character`);
+          humidityStatus.textContent = "캬~ 시원해요 ! 고마워요 !";
           character.classList.add("excited");
           setSceneNotice(getGrowthNotice(plant));
-          watered = false;
         } else {
-          humidityStatus.textContent = humidity < previousHumidity ? "새싹이 자라나고 있어요" : "습기가 다시 차오르고 있어요";
-          setSceneNotice("");
+          screen.classList.add("is-watering");
+          pixelPerson.classList.add("watering");
+          humidityStatus.textContent = "물을 마시고 있어요";
+          if (humidityIsFalling) {
+            screen.classList.add("is-growing");
+            setSceneNotice("식물이 성장하고 있어요");
+          } else {
+            screen.classList.remove("is-growing");
+            setSceneNotice("새싹에게 물을 주고 있어요");
+          }
         }
       } else {
         screen.classList.remove("is-watering");
-        humidityStatus.textContent = screen.classList.contains("is-revealed") ? "식물이 보여요" : "새싹이 기다리고 있어요";
+        humidityStatus.textContent = screen.classList.contains("is-revealed") ? "캬~ 시원해요 ! 고마워요 !" : "목이 말라요 !";
         setSceneNotice(screen.classList.contains("is-revealed") ? getGrowthNotice(selectedPlant || "새 식물") : "");
       }
-      const isRising = humidity > previousHumidity;
-      if (isRising && !humidityRising) showToast("식물이 성장하고 있어요");
-      humidityRising = isRising;
-      previousHumidity = humidity;
-    }
-
-    updateHumidity(humidityNumber.textContent);
-
-    function stopHumidityDemo() {
-      if (humidityDemoInterval !== null) {
-        window.clearInterval(humidityDemoInterval);
-        humidityDemoInterval = null;
-      }
-    }
-
-    function startHumidityDemo() {
-      stopHumidityDemo();
-      const startingHumidity = Number(humidityNumber.textContent);
-      const peakHumidity = Math.min(100, Math.max(80, startingHumidity + 32));
-      const startedAt = performance.now();
-      const riseDuration = 1200;
-      const holdDuration = 3000;
-      const fallDuration = Math.max(3000, (peakHumidity - 30) * 180);
-
-      humidityDemoInterval = window.setInterval(() => {
-        const elapsed = performance.now() - startedAt;
-        if (elapsed < riseDuration) {
-          updateHumidity(startingHumidity + (peakHumidity - startingHumidity) * (elapsed / riseDuration));
-          return;
-        }
-        if (elapsed < riseDuration + holdDuration) {
-          updateHumidity(peakHumidity);
-          return;
-        }
-
-        const fallProgress = (elapsed - riseDuration - holdDuration) / fallDuration;
-        if (fallProgress < 1) {
-          updateHumidity(peakHumidity - (peakHumidity - 30) * fallProgress);
-          return;
-        }
-        stopHumidityDemo();
-        updateHumidity(30);
-      }, 100);
     }
 
     function setSerialStatus(message, isConnected = false) {
       serialStatus.textContent = message;
       serialStatus.classList.toggle("ready", isConnected);
+      serialStatus.hidden = !message;
     }
 
     function handleArduinoLine(line) {
@@ -2113,8 +2094,7 @@
         if (reader) reader.releaseLock();
         if (serialReader === reader) serialReader = null;
         if (serialPort === port) serialPort = null;
-        serialConnectButton.textContent = "Arduino 연결";
-        blowButton.disabled = false;
+        serialConnectButton.textContent = "물주기";
 
         try {
           await port.close();
@@ -2125,7 +2105,7 @@
         if (readError) {
           setSerialStatus(`시리얼 연결 오류: ${readError.message || readError}`);
         } else {
-          setSerialStatus("Arduino 연결 해제됨 · 데모 모드");
+          setSerialStatus("Arduino 연결 해제됨");
         }
       }
     }
@@ -2140,9 +2120,7 @@
         const port = await navigator.serial.requestPort();
         await port.open({ baudRate: 9600 });
         serialPort = port;
-        serialConnectButton.textContent = "연결 해제";
-        stopHumidityDemo();
-        blowButton.disabled = true;
+        serialConnectButton.textContent = "꿀꺽 !";
         setSerialStatus("Arduino 연결됨 · 센서 데이터 대기 중", true);
         serialReadTask = readArduinoSerial(port);
       } catch (error) {
@@ -2421,8 +2399,6 @@
         connectArduino();
       }
     });
-
-    blowButton.addEventListener("click", startHumidityDemo);
 
     aboutToggle.addEventListener("click", () => {
       const showAbout = aboutView.hidden;
