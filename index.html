@@ -1360,6 +1360,20 @@
       background-repeat: no-repeat;
       background-size: 100% 100%;
     }
+    .grass-background::before {
+      position: absolute;
+      z-index: 1;
+      inset: 0 0 auto;
+      height: 42%;
+      background:
+        radial-gradient(ellipse at 76% 74%, rgba(255,242,173,.88), transparent 38%),
+        linear-gradient(180deg, rgba(151,213,255,.82), rgba(233,244,206,.58) 70%, transparent);
+      opacity: var(--sky-brightness,.45);
+      mix-blend-mode: screen;
+      content: "";
+      pointer-events: none;
+      transition: opacity .25s linear;
+    }
     .about-button {
       position: fixed;
       z-index: 20;
@@ -1946,6 +1960,7 @@
       const humidityLabel = Number.isInteger(humidity) ? String(humidity) : humidity.toFixed(1);
       const normalizedHumidity = Math.min(100, Math.max(0, humidity));
       humidityNumber.textContent = humidityLabel;
+      screen.style.setProperty("--sky-brightness", (normalizedHumidity / 100).toFixed(2));
       hudHumidity.textContent = humidityLabel;
       humidityMeterFill.style.width = `${normalizedHumidity}%`;
       humidityGraphValue.textContent = `${humidityLabel}%`;
