@@ -3108,7 +3108,6 @@
     // anon 키는 공개용 키라 페이지에 넣어도 돼요 (권한은 Supabase RLS로 제한).
     const SUPABASE_URL = "https://lachjrvswmmmhrxkrvyf.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxhY2hqcnZzd21tbWhyeGtydnlmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDI0NDMsImV4cCI6MjExMzAxODQ0M30.PqpbZY2jDgLqaKIPpI7UVof__BQ6TIgffGWkJlxGEO4";
-    const REMOTE_STALE_MS = 2 * 60 * 1000;
     let remoteHumidityLive = false;
     let remoteClient = null;
     let lastRemoteRow = null;
@@ -3119,12 +3118,7 @@
         setSerialStatus(remoteClient ? "실시간 센서 연결 중이에요…" : "실시간 센서에 연결할 수 없어요. 잠시 후 다시 눌러 주세요.");
         return;
       }
-      const value = Number(lastRemoteRow.value);
-      const age = lastRemoteRow.created_at ? Date.now() - new Date(lastRemoteRow.created_at).getTime() : 0;
-      const label = age > REMOTE_STALE_MS
-        ? `실시간 연결됨 · 마지막 측정 ${Math.round(age / 60000)}분 전 · 습도 ${value.toFixed(1)}%`
-        : `실시간 연결됨 · 습도 ${value.toFixed(1)}%`;
-      setSerialStatus(label, age <= REMOTE_STALE_MS);
+      setSerialStatus(""); // 값을 받고 있으면 안내 문구 없이 습도만 보여줘요
     }
 
     function applyRemoteHumidity(row) {
