@@ -1613,10 +1613,272 @@
       background: rgba(170,255,120,.09);
       content: "";
     }
-    .guide-art span { z-index: 1; font-size: clamp(42px,7vw,68px); filter: drop-shadow(3px 4px 0 rgba(0,0,0,.55)); }
+    .guide-art > span { z-index: 1; font-size: clamp(42px,7vw,68px); filter: drop-shadow(3px 4px 0 rgba(0,0,0,.55)); }
     .guide-art-plant { background-color: #1c2118; }
+    .plant-catalog-animation { position: absolute; inset: 0; display: grid; place-items: center; perspective: 700px; }
+    .plant-guide-book {
+      position: relative;
+      width: min(78%,260px);
+      height: min(68%,130px);
+      min-height: 94px;
+      transform: rotate(-3deg);
+      transform-style: preserve-3d;
+    }
+    .plant-guide-pages {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border: 2px solid #87946c;
+      background: #e5dfc9;
+      box-shadow: 0 7px 0 #070907, 0 11px 16px rgba(0,0,0,.4);
+    }
+    .plant-catalog-preview {
+      position: absolute;
+      inset: 3px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--ui-lime);
+      background: #101210;
+      color: #f4f3eb;
+      filter: none;
+    }
+    .guide-catalog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 18px;
+      padding: 2px 5px;
+      border-bottom: 1px solid #394333;
+      background: #171d14;
+    }
+    .guide-catalog-header strong {
+      color: var(--ui-lime);
+      font: 7px/1.2 var(--body);
+      letter-spacing: .06em;
+    }
+    .guide-catalog-header span {
+      color: #929b8a;
+      font: 5px/1.2 var(--mono);
+      filter: none;
+    }
+    .guide-catalog-viewport {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      padding: 3px;
+    }
+    .guide-catalog-track {
+      display: flex;
+      flex-direction: column;
+      animation: guide-catalog-scroll 5.4s linear infinite;
+    }
+    .guide-catalog-grid {
+      display: grid;
+      flex: 0 0 auto;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3px;
+    }
+    .guide-catalog-card {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid #394333;
+      background: #171d14;
+    }
+    .guide-catalog-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      object-fit: cover;
+    }
+    .guide-catalog-card span {
+      display: block;
+      overflow: hidden;
+      padding: 2px 3px;
+      color: #e3e8dc;
+      font: 5px/1.3 var(--body);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      filter: none;
+    }
+    .plant-guide-cover {
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 1px solid #e3e8df;
+      background: #fff;
+      box-shadow: 0 7px 0 #070907, 0 11px 16px rgba(0,0,0,.4);
+      transform-origin: left center;
+      backface-visibility: hidden;
+      animation: plant-catalog-open 5.4s ease-in-out infinite;
+    }
+    .guide-art-plant .plant-guide-cover-sprout {
+      z-index: 1;
+      color: #23321f;
+      font: 28px/1 var(--body);
+      filter: none;
+    }
+    .guide-art-plant .plant-guide-cover-title {
+      z-index: 1;
+      color: #23321f;
+      font: 10px/1.5 var(--body);
+      text-align: center;
+      filter: none;
+    }
+    @keyframes plant-catalog-open {
+      0%,12% { transform: rotateY(0); }
+      32%,72% { transform: rotateY(-158deg); }
+      92%,100% { transform: rotateY(0); }
+    }
+    @keyframes guide-catalog-scroll {
+      0%,20% { transform: translateY(0); }
+      72%,100% { transform: translateY(-50%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .plant-guide-cover,.guide-catalog-track { animation: none; }
+      .plant-guide-cover { transform: rotateY(-158deg); }
+      .guide-catalog-track { transform: translateY(0); }
+    }
     .guide-art-water { background-color: #14201f; }
+    .rain-animation {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      overflow: hidden;
+    }
+    .rain-drop {
+      position: absolute;
+      top: -10%;
+      left: var(--rain-x);
+      width: var(--rain-width,8px);
+      height: var(--rain-height,12px);
+      opacity: 0;
+      background: linear-gradient(145deg,#d9faff,#59c9f3);
+      clip-path: polygon(50% 0,86% 44%,100% 69%,88% 89%,66% 100%,37% 97%,13% 81%,0 60%,16% 39%);
+      animation: guide-rain-fall 1.5s linear infinite;
+    }
+    .rain-drop:nth-of-type(1) { --rain-x: calc(50% - 38px); --rain-drift: -5px; --rain-width: 5px; --rain-height: 8px; animation-duration: 1.2s; animation-delay: -.84s; }
+    .rain-drop:nth-of-type(2) { --rain-x: calc(50% + 17px); --rain-drift: 3px; --rain-width: 7px; --rain-height: 11px; animation-duration: 1.75s; animation-delay: -.31s; }
+    .rain-drop:nth-of-type(3) { --rain-x: calc(50% - 7px); --rain-drift: -2px; --rain-width: 6px; --rain-height: 10px; animation-duration: 1.35s; animation-delay: -.62s; }
+    .rain-drop:nth-of-type(4) { --rain-x: calc(50% + 39px); --rain-drift: 7px; --rain-width: 5px; --rain-height: 8px; animation-duration: 1.9s; animation-delay: -1.2s; }
+    .rain-drop:nth-of-type(5) { --rain-x: calc(50% - 25px); --rain-drift: 4px; --rain-width: 8px; --rain-height: 12px; animation-duration: 1.55s; animation-delay: -.17s; }
+    .rain-drop:nth-of-type(6) { --rain-x: calc(50% + 5px); --rain-drift: -5px; --rain-width: 6px; --rain-height: 9px; animation-duration: 1.25s; animation-delay: -.96s; }
+    .rain-drop:nth-of-type(7) { --rain-x: calc(50% + 29px); --rain-drift: 1px; --rain-width: 7px; --rain-height: 10px; animation-duration: 1.7s; animation-delay: -.5s; }
+    .rain-drop:nth-of-type(8) { --rain-x: calc(50% - 15px); --rain-drift: -3px; --rain-width: 5px; --rain-height: 8px; animation-duration: 1.45s; animation-delay: -1.05s; }
+    .rain-drop:nth-of-type(9) { --rain-x: calc(50% + 11px); --rain-drift: 6px; --rain-width: 8px; --rain-height: 12px; animation-duration: 1.8s; animation-delay: -.73s; }
+    .rain-drop:nth-of-type(10) { --rain-x: calc(50% - 33px); --rain-drift: 2px; --rain-width: 6px; --rain-height: 9px; animation-duration: 1.3s; animation-delay: -.3s; }
+    .watering-sprout {
+      position: absolute;
+      z-index: 2;
+      bottom: 13%;
+      left: 50%;
+      font: clamp(44px,8vw,58px)/1 var(--body);
+      filter: drop-shadow(2px 3px 0 rgba(0,0,0,.45));
+      transform: translateX(-50%);
+      animation: guide-watered-sprout 2.4s ease-in-out infinite;
+    }
+    .watering-ground {
+      position: absolute;
+      bottom: 17%;
+      left: 50%;
+      width: 68px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(170,255,120,.55);
+      transform: translateX(-50%);
+    }
+    @keyframes guide-rain-fall {
+      0% { top: -10%; opacity: 0; transform: scale(.6); }
+      12% { opacity: 1; }
+      80% { top: 55%; opacity: 1; transform: translateX(var(--rain-drift,0px)) scale(1); }
+      100% { top: 60%; opacity: 0; transform: translateX(calc(var(--rain-drift,0px) + 1px)) scale(.7); }
+    }
+    @keyframes guide-watered-sprout {
+      0%,72%,100% { transform: translate(-50%,0) scale(1); }
+      79% { transform: translate(-50%,-4px) scale(1.08); }
+      86% { transform: translate(-50%,0) scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rain-drop { top: var(--rain-static-y,40%); animation: none; opacity: 1; }
+      .rain-drop:nth-of-type(3n + 1) { --rain-static-y: 28%; }
+      .rain-drop:nth-of-type(3n + 2) { --rain-static-y: 39%; }
+      .rain-drop:nth-of-type(3n) { --rain-static-y: 50%; }
+      .watering-sprout { animation: none; }
+    }
     .guide-art-growth { background-color: #1e2417; }
+    .growth-animation {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      overflow: hidden;
+    }
+    .growth-sprout {
+      position: absolute;
+      bottom: 12%;
+      left: 50%;
+      width: min(38%,130px);
+      aspect-ratio: 1;
+      overflow: visible;
+      transform: translateX(-50%);
+    }
+    .growth-stem {
+      fill: none;
+      stroke: #aaff78;
+      stroke-linecap: round;
+      stroke-width: 4;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: guide-stem-grow 4.8s ease-in-out infinite;
+    }
+    .growth-leaf {
+      opacity: 0;
+      stroke: #c9ffa8;
+      stroke-width: 1.5;
+      transform-box: fill-box;
+    }
+    .growth-leaf-left {
+      fill: #63c867;
+      transform-origin: 100% 100%;
+      animation: guide-leaf-left 4.8s ease-in-out infinite;
+    }
+    .growth-leaf-right {
+      fill: #77dc6a;
+      transform-origin: 0 100%;
+      animation: guide-leaf-right 4.8s ease-in-out infinite;
+    }
+    .growth-leaf-top {
+      fill: #aaff78;
+      transform-origin: 50% 100%;
+      animation: guide-leaf-top 4.8s ease-in-out infinite;
+    }
+    @keyframes guide-stem-grow {
+      0%,8% { stroke-dashoffset: 1; }
+      48%,76% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: 1; }
+    }
+    @keyframes guide-leaf-left {
+      0%,24% { opacity: 0; transform: scale(.1); }
+      42%,76% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(.1); }
+    }
+    @keyframes guide-leaf-right {
+      0%,36% { opacity: 0; transform: scale(.1); }
+      54%,76% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(.1); }
+    }
+    @keyframes guide-leaf-top {
+      0%,48% { opacity: 0; transform: scale(.1); }
+      66%,76% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(.1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .growth-stem { animation: none; stroke-dashoffset: 0; }
+      .growth-leaf { animation: none; opacity: 1; transform: scale(1); }
+    }
     .guide-art-reaction { background-color: #222018; }
     .guide-copy { min-width: 0; }
     .guide-keyword { color: var(--ui-lime); font: 10px var(--mono); letter-spacing: .05em; }
@@ -1645,7 +1907,7 @@
       .design-grid { grid-template-columns: 1fr; }
       .guide-step { grid-template-columns: 1fr; gap: 12px; min-height: 0; padding: 14px; }
       .guide-art { min-height: 145px; }
-      .guide-art span { font-size: 50px; }
+      .guide-art > span { font-size: 50px; }
       .guide-copy h3 { margin-top: 7px; }
       .guide-navigation { gap: 8px; }
       .guide-button { min-width: 72px; padding: 8px 10px; }
@@ -1817,7 +2079,30 @@
           <div class="intro-guide">
             <h2 class="about-title" id="aboutTitle" tabindex="-1">나만의 정원</h2>
             <div class="guide-step" data-guide-step>
-              <div class="guide-art guide-art-plant" aria-hidden="true"><span>📖</span><span>🪴</span></div>
+              <div class="guide-art guide-art-plant" aria-hidden="true">
+                <div class="plant-catalog-animation">
+                  <div class="plant-guide-book">
+                    <div class="plant-guide-pages">
+                      <div class="plant-catalog-preview">
+                        <div class="guide-catalog-header">
+                          <strong>식물도감</strong>
+                          <span>PLANT CATALOG</span>
+                        </div>
+                        <div class="guide-catalog-viewport">
+                          <div class="guide-catalog-track">
+                            <div class="guide-catalog-grid" id="guideCatalogList"></div>
+                            <div class="guide-catalog-grid" id="guideCatalogClone" aria-hidden="true"></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="plant-guide-cover">
+                      <span class="plant-guide-cover-sprout">🌱</span>
+                      <span class="plant-guide-cover-title">식물도감</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
               <div class="guide-copy">
                 <span class="guide-keyword">01 / 식물 선택</span>
                 <h3>마음에 드는 식물 고르기</h3>
@@ -1825,19 +2110,43 @@
               </div>
             </div>
             <div class="guide-step" data-guide-step hidden>
-              <div class="guide-art guide-art-water" aria-hidden="true"><span>💧</span><span>🌱</span></div>
+              <div class="guide-art guide-art-water" aria-hidden="true">
+                <div class="rain-animation">
+                  <i class="rain-drop"></i>
+                  <i class="rain-drop"></i>
+                  <i class="rain-drop"></i>
+                  <i class="rain-drop"></i>
+                  <i class="rain-drop"></i>
+                  <i class="rain-drop"></i>
+                  <i class="rain-drop"></i>
+                  <i class="rain-drop"></i>
+                  <i class="rain-drop"></i>
+                  <i class="rain-drop"></i>
+                  <span class="watering-ground"></span>
+                  <span class="watering-sprout">🌱</span>
+                </div>
+              </div>
               <div class="guide-copy">
                 <span class="guide-keyword">02 / 물 주기</span>
                 <h3>새싹에게 물 주기</h3>
-                <p>‘후— 물 뿌리기’를 눌러 물을 줘요.</p>
+                <p>스프레이를 칙-뿌려 물을 줘요.</p>
               </div>
             </div>
             <div class="guide-step" data-guide-step hidden>
-              <div class="guide-art guide-art-growth" aria-hidden="true"><span>🌱</span><span>✨</span></div>
+              <div class="guide-art guide-art-growth" aria-hidden="true">
+                <div class="growth-animation">
+                  <svg class="growth-sprout" viewBox="0 0 100 100" fill="none">
+                    <path class="growth-stem" pathLength="1" d="M50 86C49 67 51 45 50 20"/>
+                    <path class="growth-leaf growth-leaf-left" d="M50 65C38 53 25 54 18 61C25 73 39 75 50 65Z"/>
+                    <path class="growth-leaf growth-leaf-right" d="M50 49C62 36 76 35 83 42C77 54 64 57 50 49Z"/>
+                    <path class="growth-leaf growth-leaf-top" d="M50 24C40 16 42 7 50 2C58 8 60 17 50 24Z"/>
+                  </svg>
+                </div>
+              </div>
               <div class="guide-copy">
                 <span class="guide-keyword">03 / 성장</span>
                 <h3>자라는 모습 지켜보기</h3>
-                <p>습도가 오르면 새싹이 천천히 자라요.</p>
+                <p>물을 주고 바람을 불어주면 새싹이 천천히 자라요.</p>
               </div>
             </div>
             <div class="guide-step" data-guide-step hidden>
@@ -1931,6 +2240,8 @@
     const plantCatalogClose = document.querySelector("#plantCatalogClose");
     const plantCatalogGrid = document.querySelector("#plantCatalogGrid");
     const plantCatalogStatus = document.querySelector("#plantCatalogStatus");
+    const guideCatalogList = document.querySelector("#guideCatalogList");
+    const guideCatalogClone = document.querySelector("#guideCatalogClone");
     const gardenSections = [...document.querySelectorAll(".page > .intro, .page > .desk, .page > .controls")];
     const aboutView = document.querySelector("#aboutView");
     const aboutTitle = document.querySelector("#aboutTitle");
@@ -1964,6 +2275,7 @@
     let serialPort = null;
     let serialReader = null;
     let plantCatalogLoaded = false;
+    let plantCatalogRequest = null;
     let activePointerId = null;
     let dragOffsetX = 0;
     let dragOffsetY = 0;
@@ -2413,6 +2725,7 @@
       aboutToggle.setAttribute("aria-label", showAbout ? "Return to garden" : "Open design system");
       if (showAbout) {
         showGuideStep(0);
+        loadPlantCatalog();
         aboutTitle.focus();
       }
     });
@@ -2425,43 +2738,70 @@
       showGuideStep(guideStepIndex + 1);
     });
 
+    function renderGuideCatalogPreview(plants) {
+      const cards = plants.slice(0, 12).map((plant) => {
+        const card = document.createElement("article");
+        card.className = "guide-catalog-card";
+        const image = document.createElement("img");
+        image.src = plant.image;
+        image.alt = "";
+        image.loading = "lazy";
+        image.decoding = "async";
+        const name = document.createElement("span");
+        name.textContent = plant.name;
+        card.append(image, name);
+        return card;
+      });
+      guideCatalogList.replaceChildren(...cards);
+      guideCatalogClone.replaceChildren(...cards.map((card) => card.cloneNode(true)));
+    }
+
     async function loadPlantCatalog() {
       if (plantCatalogLoaded) return;
-      plantCatalogStatus.textContent = "";
-      plantCatalogGrid.setAttribute("aria-busy", "true");
-      try {
-        const response = await fetch("plant-catalog.json");
-        if (!response.ok) throw new Error(`Catalog request failed (${response.status}).`);
-        const plants = await response.json();
-        if (!Array.isArray(plants) || plants.length === 0 || plants.some((plant) =>
-          typeof plant?.name !== "string" ||
-          typeof plant.image !== "string" ||
-          !plant.image.startsWith("plant_images/")
-        )) {
-          throw new TypeError("The plant catalog data is invalid.");
-        }
+      if (plantCatalogRequest) return plantCatalogRequest;
+      plantCatalogRequest = (async () => {
+        plantCatalogStatus.textContent = "";
+        plantCatalogGrid.setAttribute("aria-busy", "true");
+        try {
+          const response = await fetch("plant-catalog.json");
+          if (!response.ok) throw new Error(`Catalog request failed (${response.status}).`);
+          const plants = await response.json();
+          if (!Array.isArray(plants) || plants.length === 0 || plants.some((plant) =>
+            typeof plant?.name !== "string" ||
+            typeof plant.image !== "string" ||
+            !plant.image.startsWith("plant_images/")
+          )) {
+            throw new TypeError("The plant catalog data is invalid.");
+          }
 
-        const cards = document.createDocumentFragment();
-        plants.forEach((plant) => {
-          const card = document.createElement("article");
-          card.className = "catalog-card";
-          const image = document.createElement("img");
-          image.src = plant.image;
-          image.alt = plant.name;
-          image.loading = "lazy";
-          image.decoding = "async";
-          const name = document.createElement("h3");
-          name.textContent = plant.name;
-          card.append(image, name);
-          cards.append(card);
-        });
-        plantCatalogGrid.replaceChildren(cards);
-        plantCatalogLoaded = true;
-      } catch (error) {
-        console.error("Could not load the plant catalog.", error);
-        plantCatalogStatus.textContent = "식물도감을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.";
+          renderGuideCatalogPreview(plants);
+          const cards = document.createDocumentFragment();
+          plants.forEach((plant) => {
+            const card = document.createElement("article");
+            card.className = "catalog-card";
+            const image = document.createElement("img");
+            image.src = plant.image;
+            image.alt = plant.name;
+            image.loading = "lazy";
+            image.decoding = "async";
+            const name = document.createElement("h3");
+            name.textContent = plant.name;
+            card.append(image, name);
+            cards.append(card);
+          });
+          plantCatalogGrid.replaceChildren(cards);
+          plantCatalogLoaded = true;
+        } catch (error) {
+          console.error("Could not load the plant catalog.", error);
+          plantCatalogStatus.textContent = "식물도감을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.";
+        } finally {
+          plantCatalogGrid.setAttribute("aria-busy", "false");
+        }
+      })();
+      try {
+        await plantCatalogRequest;
       } finally {
-        plantCatalogGrid.setAttribute("aria-busy", "false");
+        plantCatalogRequest = null;
       }
     }
 
@@ -2497,7 +2837,10 @@
         tab.tabIndex = selected ? 0 : -1;
       });
       aboutPanels.forEach((panel) => { panel.hidden = panel.id !== selectedPanelId; });
-      if (selectedPanelId === "introPanel") showGuideStep(0);
+      if (selectedPanelId === "introPanel") {
+        showGuideStep(0);
+        loadPlantCatalog();
+      }
     }
 
     aboutTabs.forEach((tab, index) => {
