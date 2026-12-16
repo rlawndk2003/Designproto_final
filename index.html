@@ -1470,6 +1470,11 @@
       .about-button,.catalog-button,.small-button,.refresh-button { min-height: 44px; }
       input[type="text"] { height: 44px; }
     }
+    /* iOS Safari는 16px보다 작은 입력칸에 포커스하면 화면을 확대해서 페이지가 옆으로 넘쳐 보여요 */
+    @media (hover: none) and (pointer: coarse) {
+      input[type="text"],textarea { font-size: 16px; }
+    }
+    html,body { overflow-x: hidden; overflow-x: clip; }
     .plant-catalog-dialog {
       width: min(600px,calc(100vw - 48px));
       max-width: none;
@@ -2635,7 +2640,10 @@
 
     async function connectArduino() {
       if (!("serial" in navigator)) {
-        setSerialStatus("Web Serial 미지원 브라우저입니다. 데스크톱 Chrome/Edge를 사용하세요.");
+        const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent);
+        setSerialStatus(isMobile
+          ? "휴대폰에서는 센서를 연결할 수 없어요. 컴퓨터의 Chrome에서 열어 주세요."
+          : "이 브라우저에서는 센서를 연결할 수 없어요. Chrome이나 Edge에서 열어 주세요.");
         return;
       }
 
