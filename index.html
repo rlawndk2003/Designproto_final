@@ -1475,10 +1475,16 @@
       input[type="text"],textarea { font-size: 16px; }
     }
     html,body { overflow-x: hidden; overflow-x: clip; }
+    /* 식물도감 창: 화면의 가로세로 방향을 따라가요.
+       세로 화면(휴대폰 세로·태블릿 세로)에서는 세로로 긴 창, 가로 화면(컴퓨터·휴대폰 가로)에서는 가로로 긴 창.
+       높이를 고정해서 이미지를 불러오는 중에도 창 모양이 바뀌지 않아요. */
     .plant-catalog-dialog {
-      width: min(600px,calc(100vw - 48px));
+      --catalog-gap: 24px;
+      width: min(640px,calc(100vw - var(--catalog-gap)));
+      height: min(860px,calc(100vh - var(--catalog-gap)));
+      height: min(860px,calc(100dvh - var(--catalog-gap)));
       max-width: none;
-      max-height: min(72vh,680px);
+      max-height: none;
       margin: auto;
       padding: 0;
       overflow: hidden;
@@ -1488,15 +1494,17 @@
       box-shadow: 5px 5px 0 #000;
     }
     .plant-catalog-dialog[open] { display: flex; flex-direction: column; }
-    @media (max-width: 620px), (max-height: 520px) {
+    @media (orientation: landscape) {
       .plant-catalog-dialog {
-        width: calc(100vw - 24px);
-        max-height: calc(100vh - 24px);
-        max-height: calc(100dvh - 24px);
+        width: min(980px,calc(100vw - var(--catalog-gap)));
+        height: min(680px,calc(100vh - var(--catalog-gap)));
+        height: min(680px,calc(100dvh - var(--catalog-gap)));
       }
     }
-    @media (max-height: 520px) {
-      .plant-catalog-dialog { height: calc(100dvh - 24px); }
+    @media (min-width: 900px) and (min-height: 700px) {
+      .plant-catalog-dialog { --catalog-gap: 96px; }
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
       .plant-catalog-dialog .plant-catalog-grid { grid-template-columns: repeat(auto-fill,minmax(140px,1fr)); }
     }
     .plant-catalog-dialog::backdrop { background: rgba(3,5,3,.32); backdrop-filter: blur(1px); }
@@ -1522,6 +1530,7 @@
       cursor: pointer;
     }
     .plant-catalog-close:hover { border-color: var(--ui-lime); }
+    .plant-catalog-grid:focus { outline: none; }
     .plant-catalog-close:focus-visible { outline: 2px solid var(--acid); outline-offset: 2px; }
     @media (max-width: 760px) {
       .plant-catalog-close { min-height: 44px; }
@@ -1543,7 +1552,7 @@
     @media (max-width: 620px) {
       .catalog-button { left: calc(101px + env(safe-area-inset-left)); min-width: 84px; padding: 9px 10px; }
       .about-button { left: calc(14px + env(safe-area-inset-left)); }
-      .plant-catalog-grid { grid-template-columns: repeat(auto-fill,minmax(112px,1fr)); gap: 8px; padding: 10px; }
+      .plant-catalog-grid { grid-template-columns: repeat(auto-fill,minmax(125px,1fr)); gap: 8px; padding: 10px; }
       .plant-catalog-header { padding: 11px 12px; }
       .plant-catalog-status { padding: 0 12px 10px; }
     }
@@ -2091,7 +2100,7 @@
       </div>
       <button class="plant-catalog-close" id="plantCatalogClose" type="button" aria-label="식물도감 닫기">×</button>
     </header>
-    <div class="plant-catalog-grid" id="plantCatalogGrid" aria-busy="true"></div>
+    <div class="plant-catalog-grid" id="plantCatalogGrid" aria-busy="true" tabindex="-1" autofocus></div>
     <p class="plant-catalog-status" id="plantCatalogStatus" role="status" aria-live="polite"></p>
   </dialog>
   <main class="page">
@@ -2222,13 +2231,12 @@
 
       <div class="card">
         <div class="card-label">
-          <b>습도 감지</b>
+          <b>물을 주세요</b>
           <div class="humidity-actions">
             <button class="refresh-button" id="serialConnectButton" type="button">물주기</button>
             <button class="refresh-button" id="refreshButton" type="button">다른 식물 키울래요</button>
           </div>
         </div>
-        <p class="write-status" id="serialStatus" role="status" aria-live="polite" hidden></p>
         <div class="humidity-read"><span class="humidity-number" id="humidityNumber">--</span><span class="humidity-unit">% RH</span><span class="humidity-status" id="humidityStatus">목이 말라요 !</span></div>
         <div class="humidity-graph" id="humidityGraph" role="img" aria-label="습도 센서 연결 대기 중">
           <div class="humidity-graph-heading"><span>HUMIDITY LEVEL</span><strong id="humidityGraphValue">--%</strong></div>
@@ -2438,7 +2446,6 @@
     const humidityGraphFill = document.querySelector("#humidityGraphFill");
     const hudHumidity = document.querySelector("#hudHumidity");
     const serialConnectButton = document.querySelector("#serialConnectButton");
-    const serialStatus = document.querySelector("#serialStatus");
     const nameInput = document.querySelector("#nameInput");
     const nameTag = document.querySelector("#nameTag");
     const pixelPerson = document.querySelector("#pixelPerson");
@@ -2577,11 +2584,6 @@
       }
     }
 
-    function setSerialStatus(message, isConnected = false) {
-      serialStatus.textContent = message;
-      serialStatus.classList.toggle("ready", isConnected);
-      serialStatus.hidden = !message;
-    }
 
     function handleArduinoLine(line) {
       const values = line.trim().split(",");
@@ -2593,10 +2595,6 @@
           !Number.isFinite(humidity) || humidity < 0 || humidity > 100) return;
 
       updateHumidity(humidity);
-      setSerialStatus(
-        `Arduino 연결됨 · 목표 밝기 ${brightness.toFixed(1)} · 습도 ${humidity.toFixed(1)}%`,
-        true
-      );
     }
 
     async function readArduinoSerial(port) {
@@ -2631,11 +2629,9 @@
           readError = readError || error;
         }
 
-        if (readError) {
-          setSerialStatus(`시리얼 연결 오류: ${readError.message || readError}`);
-        } else {
-          setSerialStatus("Arduino 연결 해제됨");
-        }
+        if (readError) console.warn("시리얼 연결 오류", readError);
+        // 아두이노가 분리되면 마지막 습도를 지우고 '--'로 표시해요
+        showSensorOffline();
       }
     }
 
@@ -2651,10 +2647,9 @@
         await port.open({ baudRate: 9600 });
         serialPort = port;
         serialConnectButton.textContent = "꿀꺽 !";
-        setSerialStatus("Arduino 연결됨 · 센서 데이터 대기 중", true);
         readArduinoSerial(port);
       } catch (error) {
-        setSerialStatus(`Arduino 연결 실패: ${error.message || error}`);
+        console.warn("Arduino 연결 실패", error);
       }
     }
 
@@ -3034,6 +3029,8 @@
         aboutToggle.setAttribute("aria-label", "Open design system");
       }
       plantCatalogDialog.showModal();
+      // 닫기 버튼 대신 목록에 포커스를 줘서, 열자마자 × 버튼에 노란 테두리가 생기지 않게 해요
+      plantCatalogGrid.focus({ preventScroll: true });
       catalogToggle.setAttribute("aria-expanded", "true");
       await loadPlantCatalog();
     });
@@ -3111,21 +3108,45 @@
     let remoteHumidityLive = false;
     let remoteClient = null;
     let lastRemoteRow = null;
+    // upload.py는 센서가 연결된 동안 10초마다 값을 보내요. 30초 동안 새 값이 없으면 센서가 분리된 것으로 봐요.
+    const REMOTE_TIMEOUT_MS = 30 * 1000;
+
+    function isRemoteFresh() {
+      if (lastRemoteRow?.value == null) return false; // "센서 분리됨" 신호
+      // 실시간으로 받은 값은 받은 시각(이 기기 시계) 기준, 처음 불러온 값은 서버 저장 시각 기준
+      const seenAt = lastRemoteRow?.receivedAt ?? (lastRemoteRow?.created_at ? new Date(lastRemoteRow.created_at).getTime() : NaN);
+      return Number.isFinite(seenAt) && Date.now() - seenAt <= REMOTE_TIMEOUT_MS;
+    }
+
+    function showSensorOffline() {
+      humidityNumber.textContent = "--";
+      hudHumidity.textContent = "--";
+      humidityMeterFill.style.width = "0%";
+      humidityGraphValue.textContent = "--%";
+      humidityGraphFill.style.width = "0%";
+      humidityGraph.setAttribute("aria-label", "습도 센서 연결 대기 중");
+    }
 
     function showRemoteStatus() {
       if (serialPort) return;
-      if (!lastRemoteRow) {
-        setSerialStatus(remoteClient ? "실시간 센서 연결 중이에요…" : "실시간 센서에 연결할 수 없어요. 잠시 후 다시 눌러 주세요.");
-        return;
-      }
-      setSerialStatus(""); // 값을 받고 있으면 안내 문구 없이 습도만 보여줘요
+      if (lastRemoteRow && !isRemoteFresh()) showSensorOffline();
     }
 
     function applyRemoteHumidity(row) {
+      if (row && row.value == null) {
+        // upload.py가 USB 분리를 감지하고 보낸 신호: 바로 --로 바꿔요
+        lastRemoteRow = row;
+        if (!serialPort) showSensorOffline();
+        return;
+      }
       const value = Number(row?.value);
       if (!Number.isFinite(value) || value < 0 || value > 100) return;
       lastRemoteRow = row;
       if (serialPort) return; // 이 기기에 아두이노가 직접 연결돼 있으면 시리얼 값을 우선 사용
+      if (!isRemoteFresh()) {
+        showSensorOffline();
+        return;
+      }
       updateHumidity(value);
       showRemoteStatus();
     }
@@ -3143,7 +3164,6 @@
         const { data, error } = await client
           .from("readings")
           .select("value, created_at")
-          .not("value", "is", null)
           .order("created_at", { ascending: false })
           .limit(1);
         if (error) throw error;
@@ -3153,13 +3173,16 @@
       }
       client
         .channel("readings-live")
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "readings" }, (payload) => applyRemoteHumidity(payload.new))
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "readings" }, (payload) => applyRemoteHumidity({ ...payload.new, receivedAt: Date.now() }))
         .subscribe((status) => {
           remoteHumidityLive = status === "SUBSCRIBED";
         });
     }
 
     startRemoteHumidity();
+    setInterval(() => {
+      if (!serialPort && lastRemoteRow && !isRemoteFresh() && humidityNumber.textContent !== "--") showSensorOffline();
+    }, 5000);
   </script>
 </body>
 </html>
