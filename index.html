@@ -1790,10 +1790,12 @@
         <div class="card-label">
           <b>습도 감지</b>
           <div class="humidity-actions">
+            <button class="refresh-button" id="serialConnectButton" type="button">Arduino 연결</button>
             <button class="refresh-button" id="refreshButton" type="button">새로고침</button>
             <button class="blow-button" id="blowButton" type="button">후— 물 뿌리기</button>
           </div>
         </div>
+        <p class="write-status" id="serialStatus" role="status" aria-live="polite">Arduino 연결 전 · 데모 모드</p>
         <div class="humidity-read"><span class="humidity-number" id="humidityNumber">45</span><span class="humidity-unit">% RH</span><span class="humidity-status" id="humidityStatus">새싹이 기다리고 있어요</span></div>
         <div class="humidity-graph" id="humidityGraph" role="img" aria-label="현재 습도 45% RH">
           <div class="humidity-graph-heading"><span>HUMIDITY LEVEL</span><strong id="humidityGraphValue">45%</strong></div>
@@ -1914,6 +1916,9 @@
     const humidityGraphValue = document.querySelector("#humidityGraphValue");
     const humidityGraphFill = document.querySelector("#humidityGraphFill");
     const hudHumidity = document.querySelector("#hudHumidity");
+    const serialConnectButton = document.querySelector("#serialConnectButton");
+    const serialStatus = document.querySelector("#serialStatus");
+    const blowButton = document.querySelector("#blowButton");
     const nameInput = document.querySelector("#nameInput");
     const nameTag = document.querySelector("#nameTag");
     const pixelPerson = document.querySelector("#pixelPerson");
@@ -1955,6 +1960,9 @@
     let previousHumidity = Number(humidityNumber.textContent);
     let humidityRising = false;
     let humidityDemoInterval = null;
+    let serialPort = null;
+    let serialReader = null;
+    let serialReadTask = null;
     let plantCatalogLoaded = false;
     let activePointerId = null;
     let dragOffsetX = 0;
@@ -2058,6 +2066,100 @@
         stopHumidityDemo();
         updateHumidity(30);
       }, 100);
+    }
+
+    function setSerialStatus(message, isConnected = false) {
+      serialStatus.textContent = message;
+      serialStatus.classList.toggle("ready", isConnected);
+    }
+
+    function handleArduinoLine(line) {
+      const values = line.trim().split(",");
+      if (values.length !== 2) return;
+
+      const brightness = Number(values[0]);
+      const humidity = Number(values[1]);
+      if (!Number.isFinite(brightness) || brightness < 0 || brightness > 1 ||
+          !Number.isFinite(humidity) || humidity < 0 || humidity > 100) return;
+
+      updateHumidity(humidity);
+      setSerialStatus(
+        `Arduino 연결됨 · 목표 밝기 ${brightness.toFixed(1)} · 습도 ${humidity.toFixed(1)}%`,
+        true
+      );
+    }
+
+    async function readArduinoSerial(port) {
+      let reader;
+      let readError = null;
+      try {
+        if (!port.readable) throw new Error("시리얼 입력을 열 수 없습니다.");
+        reader = port.readable.getReader();
+        serialReader = reader;
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split(/\r?\n/);
+          buffer = lines.pop() ?? "";
+          lines.forEach(handleArduinoLine);
+        }
+      } catch (error) {
+        readError = error;
+      } finally {
+        if (reader) reader.releaseLock();
+        if (serialReader === reader) serialReader = null;
+        if (serialPort === port) serialPort = null;
+        serialConnectButton.textContent = "Arduino 연결";
+        blowButton.disabled = false;
+
+        try {
+          await port.close();
+        } catch (error) {
+          readError = readError || error;
+        }
+
+        if (readError) {
+          setSerialStatus(`시리얼 연결 오류: ${readError.message || readError}`);
+        } else {
+          setSerialStatus("Arduino 연결 해제됨 · 데모 모드");
+        }
+      }
+    }
+
+    async function connectArduino() {
+      if (!("serial" in navigator)) {
+        setSerialStatus("Web Serial 미지원 브라우저입니다. 데스크톱 Chrome/Edge를 사용하세요.");
+        return;
+      }
+
+      try {
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 9600 });
+        serialPort = port;
+        serialConnectButton.textContent = "연결 해제";
+        stopHumidityDemo();
+        blowButton.disabled = true;
+        setSerialStatus("Arduino 연결됨 · 센서 데이터 대기 중", true);
+        serialReadTask = readArduinoSerial(port);
+      } catch (error) {
+        setSerialStatus(`Arduino 연결 실패: ${error.message || error}`);
+      }
+    }
+
+    async function disconnectArduino() {
+      if (!serialPort) return;
+      const readTask = serialReadTask;
+      try {
+        if (serialReader) await serialReader.cancel();
+        if (readTask) await readTask;
+        serialReadTask = null;
+      } catch (error) {
+        setSerialStatus(`연결 해제 실패: ${error.message || error}`);
+      }
     }
 
     const plantShape = document.querySelector("#plantShape");
@@ -2312,7 +2414,15 @@
 
     document.querySelector("#refreshButton").addEventListener("click", () => window.location.reload());
 
-    document.querySelector("#blowButton").addEventListener("click", startHumidityDemo);
+    serialConnectButton.addEventListener("click", () => {
+      if (serialPort) {
+        disconnectArduino();
+      } else {
+        connectArduino();
+      }
+    });
+
+    blowButton.addEventListener("click", startHumidityDemo);
 
     aboutToggle.addEventListener("click", () => {
       const showAbout = aboutView.hidden;
