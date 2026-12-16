@@ -1364,10 +1364,19 @@
       position: absolute;
       z-index: 1;
       inset: 0 0 auto;
-      height: 42%;
+      height: 60%;
+      background: linear-gradient(180deg,#38586c 0%,#526c58 72%,#586f51 90%,rgba(88,111,81,0) 100%);
+      content: "";
+      pointer-events: none;
+    }
+    .grass-background::after {
+      position: absolute;
+      z-index: 2;
+      inset: 0 0 auto;
+      height: 60%;
       background:
-        radial-gradient(ellipse at 76% 74%, rgba(255,242,173,.88), transparent 38%),
-        linear-gradient(180deg, rgba(151,213,255,.82), rgba(233,244,206,.58) 70%, transparent);
+        radial-gradient(circle at 76% 38%,rgba(255,249,210,.92) 0%,rgba(255,230,162,.56) 6%,rgba(255,230,162,.12) 18%,transparent 30%),
+        linear-gradient(180deg,rgba(130,205,255,.75),rgba(225,243,203,.38) 70%,transparent);
       opacity: var(--sky-brightness,.45);
       mix-blend-mode: screen;
       content: "";
