@@ -1963,7 +1963,6 @@
     let humidityPeak = NaN;
     let serialPort = null;
     let serialReader = null;
-    let serialReadTask = null;
     let plantCatalogLoaded = false;
     let activePointerId = null;
     let dragOffsetX = 0;
@@ -2122,21 +2121,9 @@
         serialPort = port;
         serialConnectButton.textContent = "꿀꺽 !";
         setSerialStatus("Arduino 연결됨 · 센서 데이터 대기 중", true);
-        serialReadTask = readArduinoSerial(port);
+        readArduinoSerial(port);
       } catch (error) {
         setSerialStatus(`Arduino 연결 실패: ${error.message || error}`);
-      }
-    }
-
-    async function disconnectArduino() {
-      if (!serialPort) return;
-      const readTask = serialReadTask;
-      try {
-        if (serialReader) await serialReader.cancel();
-        if (readTask) await readTask;
-        serialReadTask = null;
-      } catch (error) {
-        setSerialStatus(`연결 해제 실패: ${error.message || error}`);
       }
     }
 
@@ -2300,6 +2287,27 @@
       showToast(`${selectedPlant} 준비 완료`);
     });
 
+    function resetForAnotherPlant() {
+      selectedPlant = "";
+      watered = false;
+      humidityBaseline = Number(humidityNumber.textContent);
+      humidityPeak = NaN;
+      nameInput.value = "";
+      nameTag.textContent = "새싹";
+      screen.classList.remove("is-watering", "is-growing", "is-revealed");
+      pixelPerson.classList.remove("watering", "is-grown", "smile");
+      character.classList.remove("excited", "is-positioned", "is-moving");
+      character.style.removeProperty("--character-x");
+      character.style.removeProperty("--character-y");
+      character.setAttribute("aria-label", "Move the pixel sprout");
+      pixelPerson.querySelector("svg").setAttribute("aria-label", "Pixel sprout character");
+      setCharacterSelected(false);
+      setSceneNotice("");
+      humidityStatus.textContent = "목이 말라요 !";
+      clearTimeout(toastTimer);
+      toast.classList.remove("show");
+    }
+
     function placeCharacterAt(x, y, bounds) {
       const characterBounds = character.getBoundingClientRect();
       const centerX = Math.min(bounds.width - characterBounds.width / 2, Math.max(characterBounds.width / 2, x));
@@ -2390,14 +2398,10 @@
       placeCharacterAt(center.x + movement[0], center.y + movement[1], bounds);
     });
 
-    document.querySelector("#refreshButton").addEventListener("click", () => window.location.reload());
+    document.querySelector("#refreshButton").addEventListener("click", resetForAnotherPlant);
 
     serialConnectButton.addEventListener("click", () => {
-      if (serialPort) {
-        disconnectArduino();
-      } else {
-        connectArduino();
-      }
+      if (!serialPort) connectArduino();
     });
 
     aboutToggle.addEventListener("click", () => {
