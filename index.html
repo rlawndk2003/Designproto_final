@@ -1305,6 +1305,33 @@
       text-shadow: 2px 2px 0 rgba(0,0,0,.45);
     }
     .humidity-actions { display: flex; align-items: center; gap: 7px; }
+    .controls > .card:first-child { display: flex; flex-direction: column; }
+    .sprout-row { position: relative; margin: auto 8px 6px; padding-top: 12px; overflow: hidden; }
+    .sprout-row-plants { display: flex; justify-content: space-around; align-items: flex-end; gap: 4px; margin-bottom: -2px; }
+    .sprout-row-item {
+      flex: none;
+      width: 30px;
+      height: 30px;
+      image-rendering: pixelated;
+      transform-origin: 50% 100%;
+      animation: sprout-row-sway 2.8s steps(2,end) infinite;
+    }
+    .sprout-row-item:nth-child(odd) { animation-delay: -1.4s; }
+    .sprout-row-item:nth-child(4n) { width: 24px; height: 24px; }
+    .sprout-row-ground {
+      position: relative;
+      height: 8px;
+      border-top: 2px solid var(--ui-lime);
+      box-shadow: 2px 2px 0 #000;
+      background:
+        linear-gradient(90deg, #43ad6a 0 4px, transparent 4px 10px) 0 2px / 10px 2px repeat-x,
+        #1a2a17;
+    }
+    @keyframes sprout-row-sway {
+      0%,100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+    @media (prefers-reduced-motion: reduce) { .sprout-row-item { animation: none; } }
     .humidity-graph {
       margin: 0 8px 9px;
       padding: 8px;
@@ -1566,12 +1593,44 @@
     .design-flow-step { display: grid; justify-items: center; gap: 7px; padding: 10px 4px; border: 1px solid #454c40; background: #101310; color: #c5cabb; text-align: center; }
     .design-flow-step span { font-size: 23px; }
     .design-flow-step strong { font: 500 9px/1.4 var(--body); }
+    .design-card-wide { grid-column: 1 / -1; }
+    .design-sprout-row { margin: 16px 0 0; padding-top: 0; }
+    .design-sprout-row .sprout-row-item { width: 24px; height: 24px; }
+    .design-sky { margin-top: 12px; }
+    .design-sky-bar { height: 22px; border: 1px solid #454c40; background: linear-gradient(90deg,#050708 0%,#101811 22%,#3f6a78 52%,#82cdff 82%,#82cdff 100%); position: relative; overflow: hidden; }
+    .design-sky-bar i { position: absolute; top: 50%; right: 10px; width: 12px; height: 12px; background: #ffe6a2; box-shadow: 0 0 10px 4px rgba(255,230,162,.7); transform: translateY(-50%); }
+    .design-sky-axis { display: flex; justify-content: space-between; margin-top: 5px; color: #858b80; font: 8px var(--mono); }
+    .design-card .design-tags { margin-top: 12px; }
+    .design-type-number { color: var(--ui-lime); font: 400 26px/1.1 var(--body); letter-spacing: -.04em; }
+    .design-type-number small { margin-left: 4px; color: #a0a49f; font-size: 10px; letter-spacing: 0; }
+    .design-components { display: flex; flex-wrap: wrap; gap: 8px; }
+    .design-btn { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border: 1px solid var(--ui-lime); font: 10px "Galmuri11",monospace; }
+    .design-btn-fill { background: var(--ui-lime); color: #0c100b; box-shadow: 2px 2px 0 #000; }
+    .design-btn-line { background: #111411; color: var(--ui-lime); box-shadow: 2px 2px 0 #000; }
+    .design-btn-pixel {
+      background-color: #101210;
+      background-image: linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+      background-size: 8px 8px;
+      color: #e8ffd7;
+      box-shadow: 3px 3px 0 #000;
+    }
+    .design-bubble {
+      display: table;
+      margin-top: 14px;
+      padding: 10px 14px;
+      border: 1px solid var(--ui-lime);
+      background-color: #101210;
+      background-image: linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+      background-size: 8px 8px;
+      color: #e8ffd7;
+      font: 10px "Galmuri11",monospace;
+      box-shadow: 3px 3px 0 #000;
+    }
     .about-title {
       margin: 14px 0 8px;
       color: #f4f3eb;
       font: 400 clamp(30px,5vw,54px)/1.2 "Galmuri11",monospace;
     }
-    .about-summary { margin: 0 0 8px; color: var(--ui-lime); font: 12px/1.7 var(--mono); }
     .intro-guide { display: grid; width: min(760px,100%); gap: 18px; margin: 0 auto; }
     .intro-guide .about-title { margin: 0; font-size: clamp(24px,4vw,36px); }
     .guide-step {
@@ -1880,6 +1939,63 @@
       .growth-leaf { animation: none; opacity: 1; transform: scale(1); }
     }
     .guide-art-reaction { background-color: #222018; }
+    .reaction-animation { position: absolute; z-index: 1; inset: 0; overflow: hidden; }
+    .reaction-plant {
+      position: absolute;
+      z-index: 2;
+      bottom: 13%;
+      left: 50%;
+      font: clamp(48px,8vw,64px)/1 var(--body);
+      filter: drop-shadow(3px 4px 0 rgba(0,0,0,.55));
+      transform: translateX(-50%);
+      animation: guide-reaction-sway 3.2s ease-in-out infinite;
+      transform-origin: 50% 100%;
+    }
+    .reaction-glow {
+      position: absolute;
+      bottom: 14%;
+      left: 50%;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: radial-gradient(circle,rgba(255,226,140,.28),rgba(255,226,140,0) 68%);
+      transform: translateX(-50%);
+      animation: guide-reaction-glow 3.2s ease-in-out infinite;
+    }
+    .reaction-float {
+      position: absolute;
+      top: var(--fy);
+      left: var(--fx);
+      font-style: normal;
+      font-size: var(--fs,26px);
+      line-height: 1;
+      filter: drop-shadow(2px 3px 0 rgba(0,0,0,.45));
+      animation: guide-reaction-float var(--fd,3.6s) ease-in-out infinite;
+      animation-delay: var(--fdl,0s);
+    }
+    .reaction-light:nth-of-type(1) { --fx: 12%; --fy: 18%; --fs: 34px; --fd: 3.8s; --fdl: -.4s; }
+    .reaction-light:nth-of-type(2) { --fx: 26%; --fy: 44%; --fs: 22px; --fd: 3.1s; --fdl: -1.6s; }
+    .reaction-light:nth-of-type(3) { --fx: 9%;  --fy: 58%; --fs: 24px; --fd: 4.2s; --fdl: -2.4s; }
+    .reaction-scent:nth-of-type(4) { --fx: calc(88% - 30px); --fy: 20%; --fs: 30px; --fd: 3.5s; --fdl: -1s; }
+    .reaction-scent:nth-of-type(5) { --fx: calc(74% - 20px); --fy: 46%; --fs: 24px; --fd: 4s; --fdl: -2.2s; }
+    .reaction-scent:nth-of-type(6) { --fx: calc(90% - 22px); --fy: 58%; --fs: 22px; --fd: 3.3s; --fdl: -.2s; }
+    .reaction-scent { --fsway: 6px; }
+    .reaction-light { --fsway: -6px; }
+    @keyframes guide-reaction-float {
+      0%,100% { transform: translate(0,0) rotate(-6deg); opacity: .75; }
+      50% { transform: translate(var(--fsway),-12px) rotate(6deg); opacity: 1; }
+    }
+    @keyframes guide-reaction-sway {
+      0%,100% { transform: translateX(-50%) rotate(-3deg); }
+      50% { transform: translateX(-50%) rotate(3deg); }
+    }
+    @keyframes guide-reaction-glow {
+      0%,100% { opacity: .6; transform: translateX(-50%) scale(.9); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reaction-float, .reaction-plant, .reaction-glow { animation: none; }
+    }
     .guide-copy { min-width: 0; }
     .guide-keyword { color: var(--ui-lime); font: 10px var(--mono); letter-spacing: .05em; }
     .guide-copy h3 { margin: 10px 0 8px; color: #f4f3eb; font: 500 clamp(18px,2.4vw,24px)/1.5 var(--body); word-break: keep-all; }
@@ -2048,6 +2164,31 @@
           <input id="nameInput" type="text" maxlength="18" placeholder="예: 몬스테라" aria-label="원하는 식물">
           <button class="small-button" type="submit">입력</button>
         </form>
+        <div class="sprout-row" aria-hidden="true">
+          <svg width="0" height="0" style="position:absolute">
+            <defs>
+              <symbol id="pixelSprout" viewBox="0 0 12 12" shape-rendering="crispEdges">
+                <rect x="5" y="5" width="2" height="7" fill="#43ad6a"/>
+                <rect x="2" y="2" width="2" height="1" fill="#aaff78"/>
+                <rect x="1" y="3" width="4" height="2" fill="#aaff78"/>
+                <rect x="2" y="5" width="3" height="1" fill="#43ad6a"/>
+                <rect x="8" y="0" width="2" height="1" fill="#aaff78"/>
+                <rect x="7" y="1" width="4" height="2" fill="#aaff78"/>
+                <rect x="7" y="3" width="3" height="1" fill="#43ad6a"/>
+                <rect x="6" y="4" width="1" height="1" fill="#aaff78"/>
+              </symbol>
+              <symbol id="pixelSproutSmall" viewBox="0 0 12 12" shape-rendering="crispEdges">
+                <rect x="5" y="8" width="2" height="4" fill="#43ad6a"/>
+                <rect x="2" y="6" width="3" height="2" fill="#aaff78"/>
+                <rect x="3" y="8" width="2" height="1" fill="#43ad6a"/>
+                <rect x="7" y="6" width="3" height="2" fill="#aaff78"/>
+                <rect x="7" y="8" width="2" height="1" fill="#43ad6a"/>
+              </symbol>
+            </defs>
+          </svg>
+          <div class="sprout-row-plants"><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSprout"/></svg><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSproutSmall"/></svg><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSprout"/></svg><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSprout"/></svg><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSproutSmall"/></svg><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSprout"/></svg><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSprout"/></svg><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSproutSmall"/></svg><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSprout"/></svg><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSprout"/></svg><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSproutSmall"/></svg></div>
+          <div class="sprout-row-ground"></div>
+        </div>
       </div>
 
       <div class="card">
@@ -2077,7 +2218,7 @@
         </div>
         <div class="about-panel" id="introPanel" role="tabpanel" aria-labelledby="aboutIntroTab">
           <div class="intro-guide">
-            <h2 class="about-title" id="aboutTitle" tabindex="-1">나만의 정원</h2>
+            <h2 class="about-title" id="aboutTitle" tabindex="-1">나만의 정원 사용법</h2>
             <div class="guide-step" data-guide-step>
               <div class="guide-art guide-art-plant" aria-hidden="true">
                 <div class="plant-catalog-animation">
@@ -2129,7 +2270,7 @@
               <div class="guide-copy">
                 <span class="guide-keyword">02 / 물 주기</span>
                 <h3>새싹에게 물 주기</h3>
-                <p>스프레이를 칙-뿌려 물을 줘요.</p>
+                <p>스프레이를 칙-뿌려 새싹에게 물을줘요.</p>
               </div>
             </div>
             <div class="guide-step" data-guide-step hidden>
@@ -2146,11 +2287,22 @@
               <div class="guide-copy">
                 <span class="guide-keyword">03 / 성장</span>
                 <h3>자라는 모습 지켜보기</h3>
-                <p>물을 주고 바람을 불어주면 새싹이 천천히 자라요.</p>
+                <p>물을 주면 새싹이 천천히 자라요.</p>
               </div>
             </div>
             <div class="guide-step" data-guide-step hidden>
-              <div class="guide-art guide-art-reaction" aria-hidden="true"><span>💡</span><span>🌿</span><span>✦</span></div>
+              <div class="guide-art guide-art-reaction" aria-hidden="true">
+                <div class="reaction-animation">
+                  <span class="reaction-glow"></span>
+                  <i class="reaction-float reaction-light">☀️</i>
+                  <i class="reaction-float reaction-light">✨</i>
+                  <i class="reaction-float reaction-light">💡</i>
+                  <i class="reaction-float reaction-scent">🌸</i>
+                  <i class="reaction-float reaction-scent">💨</i>
+                  <i class="reaction-float reaction-scent">🍃</i>
+                  <span class="reaction-plant">🪴</span>
+                </div>
+              </div>
               <div class="guide-copy">
                 <span class="guide-keyword">04 / 공간의 반응</span>
                 <h3>빛과 향기 느끼기</h3>
@@ -2171,44 +2323,69 @@
         </div>
         <section class="about-panel" id="designSystemPanel" role="tabpanel" aria-labelledby="aboutDesignTab" hidden>
           <h2 class="about-title" id="designTitle" tabindex="-1">디자인 시스템</h2>
-          <p class="about-summary">밤 배경 · 새싹 라임 · 픽셀 UI · 단계형 안내</p>
           <div class="design-grid">
             <section class="design-card" aria-labelledby="designPaletteTitle">
               <h3 id="designPaletteTitle"><span>01</span> 색상 팔레트</h3>
               <div class="design-swatches">
                 <div class="design-swatch"><i style="background:#090b08"></i>밤 배경<code>#090B08</code></div>
-                <div class="design-swatch"><i style="background:#11150d"></i>정원 패널<code>#11150D</code></div>
-                <div class="design-swatch"><i style="background:#aaff78"></i>새싹 라임<code>#AAFF78</code></div>
-                <div class="design-swatch"><i style="background:#f5ed00"></i>성장 신호<code>#F5ED00</code></div>
+                <div class="design-swatch"><i style="background:#111211"></i>카드 패널<code>#111211</code></div>
                 <div class="design-swatch"><i style="background:#454c40"></i>구분선<code>#454C40</code></div>
+                <div class="design-swatch"><i style="background:#aaff78"></i>새싹 라임<code>#AAFF78</code></div>
+                <div class="design-swatch"><i style="background:#43ad6a"></i>습도 그린<code>#43AD6A</code></div>
+                <div class="design-swatch"><i style="background:#f5ed00"></i>포커스 옐로<code>#F5ED00</code></div>
                 <div class="design-swatch"><i style="background:#f4f3eb"></i>기본 글자<code>#F4F3EB</code></div>
+                <div class="design-swatch"><i style="background:#e8ffd7"></i>말풍선 글자<code>#E8FFD7</code></div>
+                <div class="design-swatch"><i style="background:#d9a95e"></i>화분<code>#D9A95E</code></div>
+                <div class="design-swatch"><i style="background:#82cdff"></i>낮 하늘<code>#82CDFF</code></div>
+                <div class="design-swatch"><i style="background:#ffe6a2"></i>햇빛<code>#FFE6A2</code></div>
+                <div class="design-swatch"><i style="background:#1a2a17"></i>흙<code>#1A2A17</code></div>
               </div>
             </section>
             <section class="design-card" aria-labelledby="designTypeTitle">
               <h3 id="designTypeTitle"><span>02</span> 글자</h3>
               <div class="design-type-display">나만의 정원</div>
-              <span class="design-type-label">제목 · GALMURI 11</span>
+              <span class="design-type-label">제목 · 버튼 · 말풍선 — GALMURI 11</span>
               <div class="design-type-body">습도가 오르면 새싹이 자라요.</div>
-              <span class="design-type-label">안내 · PRETENDARD</span>
+              <span class="design-type-label">본문 · 안내 문구 — PRETENDARD</span>
+              <div class="design-type-number">42<small>% RH</small></div>
+              <span class="design-type-label">습도 수치 — PRETENDARD · 새싹 라임</span>
+            </section>
+            <section class="design-card" aria-labelledby="designComponentTitle">
+              <h3 id="designComponentTitle"><span>03</span> 버튼 · 말풍선 · 장식</h3>
+              <div class="design-components" aria-hidden="true">
+                <span class="design-btn design-btn-fill">입력</span>
+                <span class="design-btn design-btn-line">물주기</span>
+                <span class="design-btn design-btn-pixel">식물도감</span>
+              </div>
+              <div class="design-bubble" aria-hidden="true">물을 마셨어요 !</div>
+              <div class="sprout-row design-sprout-row" aria-hidden="true">
+                <div class="sprout-row-plants"><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSprout"/></svg><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSproutSmall"/></svg><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSprout"/></svg><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSprout"/></svg><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSproutSmall"/></svg><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSprout"/></svg><svg class="sprout-row-item" viewBox="0 0 12 12"><use href="#pixelSprout"/></svg></div>
+                <div class="sprout-row-ground"></div>
+              </div>
+              <div class="design-tags"><span>각진 모서리 0px</span><span>3px 픽셀 그림자</span><span>8px 격자 배경</span><span>라임 테두리</span><span>12px 픽셀 새싹</span></div>
             </section>
             <section class="design-card" aria-labelledby="designLanguageTitle">
-              <h3 id="designLanguageTitle"><span>03</span> 정원 화면</h3>
+              <h3 id="designLanguageTitle"><span>04</span> 정원 화면</h3>
               <div class="design-preview" aria-hidden="true">
-                <div class="design-preview-heading"><span>습도 감지</span><strong>--%</strong></div>
+                <div class="design-preview-heading"><span>HUMIDITY LEVEL</span><strong>--%</strong></div>
                 <div class="design-preview-track"><i></i></div>
                 <div class="design-preview-status"><span>🌱</span><span>목이 말라요 !</span></div>
               </div>
-              <div class="design-tags"><span>픽셀 그래픽</span><span>8px 격자</span><span>라임 테두리</span><span>습도 그래프</span></div>
+              <div class="design-sky" aria-hidden="true">
+                <div class="design-sky-bar"><i></i></div>
+                <div class="design-sky-axis"><span>기준 −5%p · 밤</span><span>기준</span><span>기준 +10%p · 해</span></div>
+              </div>
+              <div class="design-tags"><span>픽셀 캐릭터</span><span>게임 HUD</span><span>습도 그래프</span><span>잔디 배경</span><span>습도 따라 바뀌는 하늘</span></div>
             </section>
-            <section class="design-card" aria-labelledby="designMotionTitle">
-              <h3 id="designMotionTitle"><span>04</span> 안내와 모바일</h3>
-              <div class="design-flow" aria-label="식물 가꾸기 안내">
-                <div class="design-flow-step"><span>📖</span><strong>식물 선택</strong></div>
+            <section class="design-card design-card-wide" aria-labelledby="designMotionTitle">
+              <h3 id="designMotionTitle"><span>05</span> 안내와 움직임</h3>
+              <div class="design-flow" aria-label="나만의 정원 사용법 단계">
+                <div class="design-flow-step"><span>📖</span><strong>식물 고르기</strong></div>
                 <div class="design-flow-step"><span>💧</span><strong>물 주기</strong></div>
                 <div class="design-flow-step"><span>🌱</span><strong>성장</strong></div>
-                <div class="design-flow-step"><span>💡</span><strong>빛과 향기</strong></div>
+                <div class="design-flow-step"><span>🪴</span><strong>빛과 향기</strong></div>
               </div>
-              <div class="design-tags"><span>이전 · 다음</span><span>4단계 진행 표시</span><span>44px 터치 영역</span></div>
+              <div class="design-tags"><span>이전 · 다음</span><span>4단계 진행 표시</span><span>둥실 애니메이션</span><span>새싹 살랑임 · 픽셀 스텝</span><span>동작 줄이기 대응</span><span>44px 터치 영역</span></div>
             </section>
           </div>
         </section>
@@ -2267,6 +2444,10 @@
     }
     const WATERING_RISE_THRESHOLD = 10;
     const GROWTH_HUMIDITY_THRESHOLD = 70;
+    const SKY_REFERENCE_BRIGHTNESS = 0.35; // 기준 습도일 때 하늘 밝기
+    const SKY_HUMIDITY_RANGE = 10;         // 기준보다 이만큼(%p) 오르면 하늘이 가장 밝아져요
+    const SUN_START_RISE = 5;              // 기준보다 이만큼(%p) 오르면 해가 보이기 시작해요
+    let skyReferenceHumidity = NaN;
     let watered = false;
     let selectedPlant = "";
     let toastTimer;
@@ -2290,8 +2471,11 @@
       const humidityLabel = Number.isInteger(humidity) ? String(humidity) : humidity.toFixed(1);
       const normalizedHumidity = Math.min(100, Math.max(0, humidity));
       humidityNumber.textContent = humidityLabel;
-      const skyBrightness = Math.max(0, (normalizedHumidity - 30) / 70);
-      const sunBrightness = Math.max(0, (normalizedHumidity - 58) / 42);
+      if (!Number.isFinite(skyReferenceHumidity)) skyReferenceHumidity = normalizedHumidity;
+      const humidityChange = normalizedHumidity - skyReferenceHumidity;
+      const clamp01 = (n) => Math.min(1, Math.max(0, n));
+      const skyBrightness = clamp01(SKY_REFERENCE_BRIGHTNESS + humidityChange / SKY_HUMIDITY_RANGE * (1 - SKY_REFERENCE_BRIGHTNESS));
+      const sunBrightness = clamp01((humidityChange - SUN_START_RISE) / (SKY_HUMIDITY_RANGE - SUN_START_RISE));
       screen.style.setProperty("--sky-brightness", skyBrightness.toFixed(2));
       screen.style.setProperty("--sun-brightness", sunBrightness.toFixed(2));
       hudHumidity.textContent = humidityLabel;
@@ -2603,6 +2787,7 @@
       selectedPlant = "";
       watered = false;
       humidityBaseline = Number(humidityNumber.textContent);
+      skyReferenceHumidity = Number.isFinite(humidityBaseline) ? Math.min(100, Math.max(0, humidityBaseline)) : NaN;
       humidityPeak = NaN;
       nameInput.value = "";
       nameTag.textContent = "새싹";
