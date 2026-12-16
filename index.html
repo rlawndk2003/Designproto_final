@@ -2641,10 +2641,8 @@
 
     async function connectArduino() {
       if (!("serial" in navigator)) {
-        const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent);
-        setSerialStatus(isMobile
-          ? (remoteHumidityLive ? "휴대폰에서는 실시간 센서 값을 자동으로 받아요." : "휴대폰에서는 센서를 연결할 수 없어요. 컴퓨터의 Chrome에서 열어 주세요.")
-          : "이 브라우저에서는 센서를 연결할 수 없어요. Chrome이나 Edge에서 열어 주세요.");
+        // 휴대폰·Safari 등: 아두이노를 직접 연결할 수 없으니 Supabase 실시간 값으로 연결해요
+        connectRemoteHumidity();
         return;
       }
 
@@ -3112,22 +3110,41 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxhY2hqcnZzd21tbWhyeGtydnlmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDI0NDMsImV4cCI6MjExMzAxODQ0M30.PqpbZY2jDgLqaKIPpI7UVof__BQ6TIgffGWkJlxGEO4";
     const REMOTE_STALE_MS = 2 * 60 * 1000;
     let remoteHumidityLive = false;
+    let remoteClient = null;
+    let lastRemoteRow = null;
 
-    function applyRemoteHumidity(row) {
-      const value = Number(row?.value);
-      if (!Number.isFinite(value) || value < 0 || value > 100) return;
-      if (serialPort) return; // 이 기기에 아두이노가 직접 연결돼 있으면 시리얼 값을 우선 사용
-      updateHumidity(value);
-      const age = row.created_at ? Date.now() - new Date(row.created_at).getTime() : 0;
+    function showRemoteStatus() {
+      if (serialPort) return;
+      if (!lastRemoteRow) {
+        setSerialStatus(remoteClient ? "실시간 센서 연결 중이에요…" : "실시간 센서에 연결할 수 없어요. 잠시 후 다시 눌러 주세요.");
+        return;
+      }
+      const value = Number(lastRemoteRow.value);
+      const age = lastRemoteRow.created_at ? Date.now() - new Date(lastRemoteRow.created_at).getTime() : 0;
       const label = age > REMOTE_STALE_MS
         ? `실시간 연결됨 · 마지막 측정 ${Math.round(age / 60000)}분 전 · 습도 ${value.toFixed(1)}%`
         : `실시간 연결됨 · 습도 ${value.toFixed(1)}%`;
       setSerialStatus(label, age <= REMOTE_STALE_MS);
     }
 
+    function applyRemoteHumidity(row) {
+      const value = Number(row?.value);
+      if (!Number.isFinite(value) || value < 0 || value > 100) return;
+      lastRemoteRow = row;
+      if (serialPort) return; // 이 기기에 아두이노가 직접 연결돼 있으면 시리얼 값을 우선 사용
+      updateHumidity(value);
+      showRemoteStatus();
+    }
+
+    function connectRemoteHumidity() {
+      if (!remoteClient) startRemoteHumidity();
+      showRemoteStatus();
+    }
+
     async function startRemoteHumidity() {
-      if (!window.supabase?.createClient) return;
+      if (remoteClient || !window.supabase?.createClient) return;
       const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      remoteClient = client;
       try {
         const { data, error } = await client
           .from("readings")
