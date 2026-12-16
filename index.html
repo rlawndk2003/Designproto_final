@@ -1305,9 +1305,11 @@
       text-shadow: 2px 2px 0 rgba(0,0,0,.45);
     }
     .humidity-actions { display: flex; align-items: center; gap: 7px; }
+    .controls > .card { min-width: 0; }
     .controls > .card:first-child { display: flex; flex-direction: column; }
     .sprout-row { position: relative; margin: auto 8px 6px; padding-top: 12px; overflow: hidden; }
-    .sprout-row-plants { display: flex; justify-content: space-around; align-items: flex-end; gap: 4px; margin-bottom: -2px; }
+    .sprout-row-plants { display: flex; justify-content: space-around; align-items: flex-end; gap: 4px; min-width: 0; margin-bottom: -2px; overflow: hidden; }
+    @media (max-width: 480px) { .sprout-row-plants .sprout-row-item:nth-child(n+9) { display: none; } }
     .sprout-row-item {
       flex: none;
       width: 30px;
@@ -1481,6 +1483,17 @@
       box-shadow: 5px 5px 0 #000;
     }
     .plant-catalog-dialog[open] { display: flex; flex-direction: column; }
+    @media (max-width: 620px), (max-height: 520px) {
+      .plant-catalog-dialog {
+        width: calc(100vw - 24px);
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - 24px);
+      }
+    }
+    @media (max-height: 520px) {
+      .plant-catalog-dialog { height: calc(100dvh - 24px); }
+      .plant-catalog-dialog .plant-catalog-grid { grid-template-columns: repeat(auto-fill,minmax(140px,1fr)); }
+    }
     .plant-catalog-dialog::backdrop { background: rgba(3,5,3,.32); backdrop-filter: blur(1px); }
     .plant-catalog-header {
       display: flex;
